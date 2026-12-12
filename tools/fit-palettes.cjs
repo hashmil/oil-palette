@@ -2,12 +2,12 @@
 // For each guide colour it searches whole guide amounts (tiny dot to 3 peas) of the palette's tubes
 // and keeps the mix whose colour, by the app's own mixing model (spectral.js plus tube strengths),
 // comes closest to the guide's full-palette colour.
-const fs = require('fs'), path = require('path'), vm = require('vm');
-const APP = path.join(__dirname, '..', 'app', 'js');
-const spectral = require(path.join(APP, 'spectral-3.0.0.min.js'));
-const sandbox = { window: {} }; sandbox.TUBES = undefined;
-vm.runInNewContext(fs.readFileSync(path.join(APP, 'tubes.js'), 'utf8').replace(/window\./g, 'this.'), sandbox);
-const TUBE = Object.fromEntries(sandbox.TUBES.map(t => [t.id, t]));
+// Same mixing code and tube data as the app (web/). Needs Node 23 or later, which loads .ts files, and bun install in web/.
+const path = require('path');
+const WEB = path.join(__dirname, '..', 'web');
+const spectral = require(path.join(WEB, 'node_modules', 'spectral.js'));
+const { TUBES } = require(path.join(WEB, 'src', 'lib', 'paint', 'tubes.ts'));
+const TUBE = Object.fromEntries(TUBES.map(t => [t.id, t]));
 
 // Palettes worth trying with the Winton basic set. Sources and reasons are in RESEARCH.md.
 const LIMITED = [
