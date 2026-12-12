@@ -63,46 +63,47 @@
   // ---------- shell ----------
   document.body.insertAdjacentHTML('afterbegin', `
   <div class="app">
-    <div class="tray">
+    <div class="tray mat">
       <div class="pick">
-        <select class="btn" id="paintingSel" aria-label="Painting">
+        <select id="paintingSel" aria-label="Painting">
           ${PAINTINGS.map(p => `<option value="${p.id}">${esc(p.title)}</option>`).join('')}
           <option value="free">Free mixing</option>
         </select>
-        <div class="seg" id="paletteSeg" role="group" aria-label="Palette">
-          <button data-pal="full">Full</button><button data-pal="zorn">Zorn</button>
-        </div>
+        <svg id="pickChevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="seg" id="paletteSeg" role="group" aria-label="Palette">
+        <button data-pal="full">Full</button><button data-pal="zorn">Zorn</button>
       </div>
       <div class="acts">
-        <button class="btn menu-btn" id="menuBtn" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-        <div class="menu" id="menu" role="menu" hidden>
-          <button role="menuitem" id="tubesBtn">Tubes on the palette</button>
-          <button role="menuitem" id="saveBtn">Save palette</button>
-          <button role="menuitem" id="importBtn">Import palette</button>
-          <button role="menuitem" id="aiBtn">Copy prompt for your AI</button>
+        <button class="icon-btn" id="menuBtn" aria-label="More" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="7.6" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="16.4" cy="12" r="1.5" fill="currentColor"/></svg></button>
+        <div class="menu mat" id="menu" role="menu" hidden>
+          <button role="menuitem" id="tubesBtn">Tubes<svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h8v4l-1 2v9a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V9L7 7z"/><path d="M7 7h8"/></svg></button>
+          <button role="menuitem" id="saveBtn">Save palette<svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3v11M6.5 9.5 11 14l4.5-4.5"/><path d="M4 15v2.5A1.5 1.5 0 0 0 5.5 19h11a1.5 1.5 0 0 0 1.5-1.5V15"/></svg></button>
+          <button role="menuitem" id="importBtn">Import palette<svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 14V3M6.5 7.5 11 3l4.5 4.5"/><path d="M4 15v2.5A1.5 1.5 0 0 0 5.5 19h11a1.5 1.5 0 0 0 1.5-1.5V15"/></svg></button>
+          <button role="menuitem" id="aiBtn">Copy prompt for AI<svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="11" height="12" rx="2"/><path d="M15 7V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg></button>
         </div>
       </div>
     </div>
     <div class="stage" id="stage"><div class="palette-box" id="paletteBox"></div></div>
-    <div class="slip" id="slip"></div>
+    <div class="slip mat" id="slip"></div>
 
-    <aside class="box" id="box" aria-label="Your tubes">
-      <header><h2>Tubes on the palette</h2><button class="btn" id="closeBox">Done</button></header>
+    <aside class="box mat" id="box" aria-label="Tubes">
+      <div class="grabber"></div>
+      <div class="sheet-head"><h2>Tubes</h2><button class="text-btn bold" id="closeBox">Done</button></div>
       <div class="box-scroll" id="tubeList"></div>
     </aside>
 
     <div class="sheet" id="sheet">
       <div class="card">
-        <h2 id="sheetTitle">Import a palette</h2>
+        <div class="sheet-head"><button class="text-btn" id="cancelImport" style="grid-column:1;justify-self:start">Cancel</button><h2 id="sheetTitle">Import a palette</h2></div>
         <textarea id="importText" placeholder="Paste palette JSON here, or the answer your AI gave you"></textarea>
         <div class="row">
           <label class="btn">Choose file<input type="file" accept=".json,application/json" id="importFile" hidden></label>
-          <button class="btn" id="cancelImport">Close</button>
           <button class="btn primary" id="doImport">Import</button>
         </div>
       </div>
     </div>
-    <div class="toast" id="toast"></div>
+    <div class="toast mat" id="toast"></div>
   </div>`);
 
   const box = $('#paletteBox');
@@ -160,7 +161,14 @@
   }
 
   function drawTray() {
+    const narrow = innerWidth < 520;
+    [...$('#paintingSel').options].forEach(o => { const p = PAINTING[o.value]; if (p) o.textContent = narrow ? p.short : p.title; });
     $('#paintingSel').value = state.painting;
+    // size the select to its current text so the chevron sits right after it
+    const m = document.createElement('span'); m.style.cssText = 'position:absolute;visibility:hidden;font-size:17px;font-weight:600;white-space:nowrap';
+    m.textContent = $('#paintingSel').selectedOptions[0].textContent; document.body.appendChild(m);
+    const w = Math.min(m.getBoundingClientRect().width + 34, $('.pick').clientWidth);
+    m.remove(); $('#paintingSel').style.width = w + 'px'; $('#pickChevron').style.left = (w - 20) + 'px';
     $('#paletteSeg').hidden = state.painting === 'free';
     document.querySelectorAll('#paletteSeg button').forEach(b => b.classList.toggle('on', b.dataset.pal === state.palette));
   }
@@ -226,7 +234,7 @@
       const parts = sel.data.parts;
       slip.innerHTML = `<div class="sw" style="background:${sel.colour}"></div>
         <div class="body"><div class="title">${sel.label} · your mix</div>${customBar(parts)}<div class="chips">${stepperHtml(parts)}</div><div class="sub">${ratio(parts)}</div></div>
-        <button class="btn" id="delBtn">Scrape off</button>`;
+        <button class="btn danger" id="delBtn">Scrape off</button>`;
       bindSteppers(parts, false);
       $('#delBtn').onclick = () => { state.custom[key()] = customPiles().filter(p => p.id !== sel.id); state.selected.clear(); draw(); };
     } else {
@@ -251,7 +259,7 @@
     const uses = id => guideColours().filter(c => c.parts.some(p => p.tube === id)).length;
     const row = (t, right) => `<li data-id="${t.id}"><span class="dot" style="background:${t.hex}"></span>
       <span><div class="nm">${esc(t.name)}</div><div class="pg">${t.pigments} · ${t.opacity}</div></span>${right}</li>`;
-    const toggle = t => `<button class="btn small ${on.has(t.id) ? '' : 'primary'}" data-toggle="${t.id}">${on.has(t.id) ? 'Remove' : 'Add'}</button>`;
+    const toggle = t => `<button class="btn small ${on.has(t.id) ? 'danger' : ''}" data-toggle="${t.id}">${on.has(t.id) ? 'Remove' : 'Add'}</button>`;
     let html = '';
     if (state.painting !== 'free') {
       const n = need.length;

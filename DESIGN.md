@@ -45,3 +45,14 @@ Radius 10 on panels and buttons, from the guide's card radius family (12 there, 
 - Tube box: ten rows, swatch, name, pigment code, on/off.
 - Mixing slip: chosen blobs with a parts stepper each, the mixed swatch, a smaller "plain RGB would give" swatch, and a Mix button.
 - Import sheet: paste box and file picker.
+
+# Update, 12 December 2026: app chrome follows Apple's system look
+
+Hash asked for a modern Apple-like UI. The palette and its mid-grey paper are unchanged; the controls around it now use iOS system values:
+
+- Colours: iOS label #000, secondaryLabel rgba(60,60,67,.6), tertiaryLabel rgba(60,60,67,.3), tertiarySystemFill rgba(118,118,128,.12), separator rgba(60,60,67,.29), systemGroupedBackground #f2f2f7, cells #fff, systemBlue #007aff for actions, systemRed #ff3b30 for removing. Source: Apple's published system colours.
+- Material: rgba(246,246,248,.82) with saturate(180%) blur(24px) on the toolbar, recipe card, menu and sheets. This is solving a depth problem: those surfaces float over the palette.
+- Type: system font (SF on Apple devices) at 13, 15, 17 px; titles 17 semibold.
+- Shapes: toolbar capsule radius 16, cards and sheets 20 (phone sheet 14 at the top corners), menu 14, pills fully round. Segmented control and menu follow the iOS controls.
+- Icon: flat cream palette with four paint dots on French Ultramarine (#233978), the guide's own blue.
+The sections above describe the first mockups and are kept for history.
