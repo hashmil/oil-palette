@@ -23,15 +23,16 @@ Everything Hash has asked for on this project, in order, and where it stands.
 
 ## In progress
 
-- [~] Port to Aborady's scaffold (TanStack Start, Tailwind, shadcn), as a static build on Cloudflare. Branch `tanstack`
-- [~] Smooth animation throughout: palette shrinks smoothly as the recipe sheet opens, sheets, menus, layout changes, split bar (in the `tanstack` branch)
-- [~] "Scrape all off" (own mixes on the current palette, with undo) and "Reset everything" (clean plate) (in the `tanstack` branch)
+- [x] Port to Aborady's scaffold (TanStack Start, Tailwind, shadcn), static build, on branch `tanstack` (pushed). Preview: https://paint-colours-preview.hashirm.workers.dev
+- [x] Smooth animation throughout (on `tanstack`): palette shrinks smoothly as the recipe sheet opens, sheets, menus, layout cross-fade, split bar
+- [x] "Scrape all off" with Undo, and "Reset everything" (on `tanstack`)
+- [?] Hash to compare the preview with https://colours.hashir.dev and decide
 
 ## Next
 
-- [ ] Preview link for the TanStack version, to compare with the live site before deciding
 - [ ] 21st.dev look as a branch on top of `tanstack`, with its own preview link. The plain-HTML attempt is parked on `ui-21st`; its picks were all shadcn components the scaffold already has, so a distinct look needs community components
-- [ ] Merge and deploy whichever version Hash picks
+- [ ] Merge and deploy whichever version Hash picks, then delete the `paint-colours-preview` Worker
+- [ ] React hydration warning (#418) logged once per load; comes from the scaffold's SPA mode, page works
 
 ## Open
 
