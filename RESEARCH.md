@@ -51,7 +51,7 @@ All ten are Series 1, lightfastness I except Cadmium Red Deep Hue (II). [VERIFIE
 
 Sources: Mixbox LICENSE file and README in the npm package; spectral.js README, LICENSE and source in the npm package; GitHub API for push dates and licences. [VERIFIED for every cell.]
 
-**What the Mixbox licence means here.** Personal, non-commercial use is allowed if you credit Secret Weapons. Anything for Publicis or a client would need their commercial licence. [VERIFIED: LICENSE text.]
+**What the Mixbox licence means here.** Personal, non-commercial use is allowed if you credit Secret Weapons. Work or client projects would need their commercial licence. [VERIFIED: LICENSE text.]
 
 **Mixbox paper.** Sochorová and Jamriška, "Practical Pigment Mixing for Digital Painting", ACM Transactions on Graphics 40(6), article 234, 2021 (SIGGRAPH Asia), doi 10.1145/3478513.3480549. The method rests on four primary pigments; the authors name more than four as a limitation and future work. [VERIFIED: paper PDF from CTU Prague.] Mixbox is reported to ship inside Rebelle and a Blender fluids add-on. [SEARCH]
 
