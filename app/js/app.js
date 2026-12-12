@@ -74,19 +74,21 @@
         </div>
       </div>
       <div class="acts">
-        <button class="btn" id="tubesBtn">Tubes</button>
-        <button class="btn" id="saveBtn">Save</button>
-        <button class="btn" id="importBtn">Import</button>
-        <button class="btn primary" id="aiBtn">Paste to AI</button>
+        <button class="btn menu-btn" id="menuBtn" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <div class="menu" id="menu" role="menu" hidden>
+          <button role="menuitem" id="tubesBtn">Tubes on the palette</button>
+          <button role="menuitem" id="saveBtn">Save palette</button>
+          <button role="menuitem" id="importBtn">Import palette</button>
+          <button role="menuitem" id="aiBtn">Copy prompt for your AI</button>
+        </div>
       </div>
     </div>
     <div class="stage" id="stage"><div class="palette-box" id="paletteBox"></div></div>
     <div class="slip" id="slip"></div>
 
     <aside class="box" id="box" aria-label="Your tubes">
-      <header><h2>Your tubes</h2><button class="btn" id="closeBox">Done</button></header>
-      <p class="box-note" id="boxNote"></p>
-      <ul id="tubeList"></ul>
+      <header><h2>Tubes on the palette</h2><button class="btn" id="closeBox">Done</button></header>
+      <div class="box-scroll" id="tubeList"></div>
     </aside>
 
     <div class="sheet" id="sheet">
@@ -165,16 +167,38 @@
 
   // ---------- the slip under the palette ----------
   const TUBE_LABEL = id => TUBE[id].short;
-  function partChip(p, cols) {
-    if (p.tube) return `<span class="chip"><span class="dot" style="background:${TUBE[p.tube].hex}"></span>${esc(p.amt)} ${esc(TUBE_LABEL(p.tube))}${p.optional ? ' (optional)' : ''}</span>`;
-    const ref = cols.find(c => c.n === p.colour);
-    const hex = ref ? ref.result : '#888';
-    return `<button class="chip ref" data-goto="${p.colour}"><span class="dot" style="background:${hex}"></span>${esc(p.amt)} Colour ${p.colour}</button>`;
+  // Whole-number shares that add up to 100 (largest remainder), as the guides show them
+  function shares(vals) {
+    const tot = vals.reduce((a, b) => a + b, 0) || 1;
+    const raw = vals.map(v => 100 * v / tot), out = raw.map(Math.floor);
+    let left = 100 - out.reduce((a, b) => a + b, 0);
+    raw.map((r, i) => [r - Math.floor(r), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left > 0) { out[i]++; left--; } });
+    return out.map(p => p < 1 ? 'under 1%' : p + '%');
+  }
+  // A bar split by how much of each ingredient goes in
+  function splitBar(items) {
+    const tot = items.reduce((a, b) => a + b.v, 0) || 1;
+    return `<div class="split" role="img" aria-label="${esc(items.map(i => i.name + ' ' + i.pct).join(', '))}">${items.map(i =>
+      `<span style="flex-grow:${(i.v / tot).toFixed(4)};background:${i.hex}" title="${esc(i.name + ' ' + i.pct)}"></span>`).join('')}</div>`;
+  }
+  function guideItems(c, cols) {
+    const pct = shares(c.parts.map(p => p.v));
+    return c.parts.map((p, i) => {
+      const ref = p.tube ? null : cols.find(x => x.n === p.colour);
+      return { ...p, pct: pct[i], hex: p.tube ? TUBE[p.tube].hex : (ref ? ref.result : '#888'), name: p.tube ? TUBE_LABEL(p.tube) : 'Colour ' + p.colour };
+    });
+  }
+  function partChip(p) {
+    const pct = `<span class="pct">${p.pct}</span>`;
+    if (p.tube) return `<span class="chip"><span class="dot" style="background:${p.hex}"></span>${esc(p.amt)} ${esc(p.name)}${p.optional ? ' (optional)' : ''}${pct}</span>`;
+    return `<button class="chip ref" data-goto="${p.colour}"><span class="dot" style="background:${p.hex}"></span>${esc(p.amt)} ${esc(p.name)}${pct}</button>`;
   }
   function stepperHtml(parts) {
+    const pct = shares(parts.map(p => p.parts));
     return parts.map((p, i) => `<span class="chip"><span class="dot" style="background:${TUBE[p.tube].hex}"></span>${esc(TUBE_LABEL(p.tube))}
-      <button class="step" data-i="${i}" data-d="-1" aria-label="Less">&minus;</button><b>${p.parts}</b><button class="step" data-i="${i}" data-d="1" aria-label="More">+</button></span>`).join('');
+      <button class="step" data-i="${i}" data-d="-1" aria-label="Less">&minus;</button><b>${p.parts}</b><button class="step" data-i="${i}" data-d="1" aria-label="More">+</button><span class="pct">${pct[i]}</span></span>`).join('');
   }
+  const customBar = parts => { const pct = shares(parts.map(p => p.parts)); return splitBar(parts.map((p, i) => ({ v: p.parts, hex: TUBE[p.tube].hex, name: TUBE_LABEL(p.tube), pct: pct[i] })).filter(i => i.v > 0)); };
   const ratio = parts => parts.filter(p => p.parts > 0).map(p => `${p.parts} ${p.parts === 1 ? 'part' : 'parts'} ${TUBE_LABEL(p.tube)}`).join(' : ');
 
   function drawSlip() {
@@ -183,7 +207,7 @@
     if (state.draft.length) {
       const parts = state.draft, mixed = Scene.mixParts(parts), rgb = Scene.rgbParts(parts);
       slip.innerHTML = `<div class="sw" style="background:${mixed}"></div>
-        <div class="body"><div class="title">New mix</div><div class="chips">${stepperHtml(parts)}</div><div class="sub">${ratio(parts) || 'Add some parts'} · <span class="rgb" style="background:${rgb}"></span> plain RGB would give this</div></div>
+        <div class="body"><div class="title">New mix</div>${customBar(parts)}<div class="chips">${stepperHtml(parts)}</div><div class="sub">${ratio(parts) || 'Add some parts'} · <span class="rgb" style="background:${rgb}"></span> plain RGB would give this</div></div>
         <button class="btn primary" id="putBtn" ${parts.filter(p => p.parts > 0).length < 2 ? 'disabled' : ''}>Mix</button>`;
       bindSteppers(parts, true);
       $('#putBtn').onclick = () => {
@@ -192,16 +216,16 @@
         state.draft = []; state.selected = new Set([id]); draw();
       };
     } else if (sel && sel.kind === 'guide') {
-      const c = sel.data, cols = guideColours();
+      const c = sel.data, cols = guideColours(), items = guideItems(c, cols);
       slip.innerHTML = `<div class="sw" style="background:${sel.colour}"></div>
         <div class="body"><div class="title">${c.n ? c.n + '. ' : ''}${esc(c.name)}</div><div class="sub">${esc(c.step)}</div>
-        <div class="chips">${c.parts.map(p => partChip(p, cols)).join('')}</div>
+        ${splitBar(items)}<div class="chips">${items.map(partChip).join('')}</div>
         <div class="tip">${esc(c.tip)}</div></div>`;
       slip.querySelectorAll('[data-goto]').forEach(b => b.onclick = () => { state.selected = new Set([key() + '#' + b.dataset.goto]); draw(); });
     } else if (sel && sel.kind === 'custom') {
       const parts = sel.data.parts;
       slip.innerHTML = `<div class="sw" style="background:${sel.colour}"></div>
-        <div class="body"><div class="title">${sel.label} · your mix</div><div class="chips">${stepperHtml(parts)}</div><div class="sub">${ratio(parts)}</div></div>
+        <div class="body"><div class="title">${sel.label} · your mix</div>${customBar(parts)}<div class="chips">${stepperHtml(parts)}</div><div class="sub">${ratio(parts)}</div></div>
         <button class="btn" id="delBtn">Scrape off</button>`;
       bindSteppers(parts, false);
       $('#delBtn').onclick = () => { state.custom[key()] = customPiles().filter(p => p.id !== sel.id); state.selected.clear(); draw(); };
@@ -223,15 +247,24 @@
 
   // ---------- tube box ----------
   function drawList() {
-    const need = new Set(neededTubes()), on = new Set(tubesOnPalette());
-    $('#boxNote').textContent = state.painting === 'free' ? 'Choose which tubes to squeeze out.' : `The guide's colours need the tubes marked "Needed". Add others to mix your own.`;
-    $('#tubeList').innerHTML = TUBES.map(t => `<li data-id="${t.id}" class="${on.has(t.id) ? 'is-on' : ''} ${need.has(t.id) ? 'is-need' : ''}">
-      <span class="dot" style="background:${t.hex}"></span>
-      <span><div class="nm">${esc(t.name)}</div><div class="pg">${t.pigments} · ${t.opacity}</div></span>
-      <span class="on">${need.has(t.id) ? 'Needed' : on.has(t.id) ? 'On palette' : 'Add'}</span></li>`).join('');
-    document.querySelectorAll('#tubeList li').forEach(li => li.onclick = () => {
-      const id = li.dataset.id;
-      if (need.has(id)) return;
+    const need = neededTubes(), on = new Set(tubesOnPalette());
+    const uses = id => guideColours().filter(c => c.parts.some(p => p.tube === id)).length;
+    const row = (t, right) => `<li data-id="${t.id}"><span class="dot" style="background:${t.hex}"></span>
+      <span><div class="nm">${esc(t.name)}</div><div class="pg">${t.pigments} · ${t.opacity}</div></span>${right}</li>`;
+    const toggle = t => `<button class="btn small ${on.has(t.id) ? '' : 'primary'}" data-toggle="${t.id}">${on.has(t.id) ? 'Remove' : 'Add'}</button>`;
+    let html = '';
+    if (state.painting !== 'free') {
+      const n = need.length;
+      html += `<h3>For ${esc(guide().title)}</h3><p class="box-note">The ${n} tubes this painting's colours are mixed from. They stay on the palette.</p>
+        <ul>${need.map(id => TUBES.find(t => t.id === id)).map(t => row(t, `<span class="uses">${uses(t.id) ? `In ${uses(t.id)} ${uses(t.id) === 1 ? 'colour' : 'colours'}` : 'Always out'}</span>`)).join('')}</ul>`;
+      const others = TUBES.filter(t => !need.includes(t.id));
+      if (others.length) html += `<h3>Other tubes</h3><p class="box-note">Not used in this painting. Add one to mix your own colours.</p><ul>${others.map(t => row(t, toggle(t))).join('')}</ul>`;
+    } else {
+      html += `<p class="box-note">Choose which tubes to squeeze out for free mixing.</p><ul>${TUBES.map(t => row(t, toggle(t))).join('')}</ul>`;
+    }
+    $('#tubeList').innerHTML = html;
+    document.querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => {
+      const id = b.dataset.toggle;
       const cur = new Set(state.extras[key()] || (state.painting === 'free' ? TUBES.map(t => t.id) : []));
       cur.has(id) ? cur.delete(id) : cur.add(id);
       state.extras[key()] = [...cur];
@@ -258,7 +291,12 @@
   // ---------- tray actions ----------
   $('#paintingSel').onchange = e => { state.painting = e.target.value; state.selected.clear(); state.draft = []; draw(); };
   document.querySelectorAll('#paletteSeg button').forEach(b => b.onclick = () => { state.palette = b.dataset.pal; state.selected.clear(); state.draft = []; draw(); });
-  $('#tubesBtn').onclick = () => $('#box').classList.toggle('open');
+  const menu = $('#menu'), menuBtn = $('#menuBtn');
+  const closeMenu = () => { menu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); };
+  menuBtn.onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; menuBtn.setAttribute('aria-expanded', String(!menu.hidden)); };
+  menu.addEventListener('click', closeMenu);
+  document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) closeMenu(); });
+  $('#tubesBtn').onclick = () => $('#box').classList.add('open');
   $('#closeBox').onclick = () => $('#box').classList.remove('open');
 
   const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1800); };
