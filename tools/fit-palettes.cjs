@@ -60,7 +60,7 @@ function addLimitedPalettes(painting) {
       // biggest amount first, as the guides list them
       const parts = f.parts.sort((a, b) => b[1] - a[1]).map(([tube, v]) => ({ tube, amt: amt(v), v }));
       return { n: c.n, name: c.name, step: c.step, group: c.group, result: f.hex, aim: c.result, fit: +d.toFixed(1),
-        tip: `${closeness(d)} to the full-palette colour (worked out by the app, not from the guide). ${c.tip}`, parts };
+        tip: `${closeness(d)} to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour ${c.n}.`, parts };
     });
     painting.palettes[L.key] = { name: L.name, short: L.short, about: L.about, worked: true, colours };
     console.log(painting.id, L.key, colours.map(c => c.n + ':' + c.fit).join(' '));

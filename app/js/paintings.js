@@ -831,7 +831,7 @@ window.PAINTINGS = [
       "result": "#6b6d71",
       "aim": "#56718a",
       "fit": 4.4,
-      "tip": "Near match to the full-palette colour (worked out by the app, not from the guide). The half pea of Burnt Umber softens bright blue into a natural moody London evening sky.",
+      "tip": "Near match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 1.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -853,7 +853,7 @@ window.PAINTINGS = [
       "result": "#939599",
       "aim": "#909aa8",
       "fit": 2.2,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Or scoop off a bit of Colour 1, add extra White and one tiny pinprick of Red so it meets the peach sky without turning green.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 2.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -875,7 +875,7 @@ window.PAINTINGS = [
       "result": "#dcbfa4",
       "aim": "#d9bdab",
       "fit": 1.3,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Keep this pale and dusty rather than bright orange so the glowing yellow lamp looks much warmer later.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 3.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -902,7 +902,7 @@ window.PAINTINGS = [
       "result": "#c5bfb4",
       "aim": "#c4bcb2",
       "fit": 0.8,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). In dusk light, white metal looks warm pale grey. Save the brightest cream-white for the lights in Step 8.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 4.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -934,7 +934,7 @@ window.PAINTINGS = [
       "result": "#894325",
       "aim": "#8f2023",
       "fit": 6.8,
-      "tip": "Rough match to the full-palette colour (worked out by the app, not from the guide). No White in this mix! White turns red chalky pink; a rice grain of Yellow Ochre keeps it rich and warm.",
+      "tip": "Rough match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 5.",
       "parts": [
        {
         "tube": "burnt-sienna",
@@ -956,7 +956,7 @@ window.PAINTINGS = [
       "result": "#2c2d30",
       "aim": "#233146",
       "fit": 3.9,
-      "tip": "Near match to the full-palette colour (worked out by the app, not from the guide). A clean dark navy stripe right along the bottom of the carriages ties the white and red panels together.",
+      "tip": "Near match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 6.",
       "parts": [
        {
         "tube": "ivory-black",
@@ -978,7 +978,7 @@ window.PAINTINGS = [
       "result": "#d9a861",
       "aim": "#e2a256",
       "fit": 1.9,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Warm honey-amber for the train windows and lantern panes. Mix a little extra Burnt Sienna along the outer corners of the glass.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 7.",
       "parts": [
        {
         "tube": "yellow-ochre",
@@ -1005,7 +1005,7 @@ window.PAINTINGS = [
       "result": "#f6f1da",
       "aim": "#fef2d2",
       "fit": 1.5,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Your brightest colour on the whole canvas. Dab it thick straight from the knife or brush tip into the lamp bulb centre and window light bars.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 8.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -1027,7 +1027,7 @@ window.PAINTINGS = [
       "result": "#1c1d1f",
       "aim": "#1c1d1f",
       "fit": 0,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). For Step 5 brick dabs, pull a tiny bit of this pile aside and mix in a rice grain of Burnt Sienna so a few bricks show faint warmth.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 9.",
       "parts": [
        {
         "tube": "ivory-black",
@@ -1044,7 +1044,7 @@ window.PAINTINGS = [
       "result": "#5c5e5a",
       "aim": "#5d5f60",
       "fit": 0.9,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Mix it from two piles you already have. Paint it inside every window rectangle so the dark window edges are in place. The golden glow goes on top in Step 5.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 10.",
       "parts": [
        {
         "tube": "ivory-black",
@@ -1071,7 +1071,7 @@ window.PAINTINGS = [
       "result": "#a87a51",
       "aim": "#a87a52",
       "fit": 0.1,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Add a little paint thinner (your Gamsol bottle) until it is watery, like weak tea. Use it for the Step 1 coat and the Step 2 lines. Burnt Sienna works too, it just comes out more orange.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 11.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -1103,7 +1103,7 @@ window.PAINTINGS = [
       "result": "#948f87",
       "aim": "#9d8e86",
       "fit": 1.3,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). One thin, slightly broken line along the top of the wall, just under the train. It separates the wall from the train.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 12.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -1130,7 +1130,7 @@ window.PAINTINGS = [
       "result": "#332d26",
       "aim": "#3b2620",
       "fit": 2.5,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Only slightly warmer than the wall. Tap a handful of loose brick shapes, more near the top, and leave most of the wall dark.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 13.",
       "parts": [
        {
         "tube": "ivory-black",
@@ -1152,7 +1152,7 @@ window.PAINTINGS = [
       "result": "#d5975b",
       "aim": "#db9652",
       "fit": 1.2,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Brush it into the outer corners of each glass panel so the glass is brightest in the middle.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 14.",
       "parts": [
        {
         "tube": "yellow-ochre",
@@ -1179,7 +1179,7 @@ window.PAINTINGS = [
       "result": "#e8c68b",
       "aim": "#f1c88a",
       "fit": 1.5,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Half and half. One soft band under the bright bars, so the light seems to spread down the window.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 15.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -1206,7 +1206,7 @@ window.PAINTINGS = [
       "result": "#ca8e54",
       "aim": "#cc8d4e",
       "fit": 0.6,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). For the lower part of a window where the seats are, and one or two thin upright lines for poles. Optional.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 16.",
       "parts": [
        {
         "tube": "yellow-ochre",
@@ -1238,7 +1238,7 @@ window.PAINTINGS = [
       "result": "#b3aca1",
       "aim": "#b3aea6",
       "fit": 0.7,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Only a shade darker than the panels. Brush it lightly along the lower part of each white panel. Optional.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 17.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -1265,7 +1265,7 @@ window.PAINTINGS = [
       "result": "#824326",
       "aim": "#892222",
       "fit": 6.7,
-      "tip": "Rough match to the full-palette colour (worked out by the app, not from the guide). A thin strip down the edges of each red door. Squeeze the red only if you do this. No White. Optional.",
+      "tip": "Rough match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 18.",
       "parts": [
        {
         "tube": "burnt-sienna",
@@ -1287,7 +1287,7 @@ window.PAINTINGS = [
       "result": "#464847",
       "aim": "#44494f",
       "fit": 1.3,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). One thin line down the left side of the pole, where the sky light catches it. One line only. Optional.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 19.",
       "parts": [
        {
         "tube": "ivory-black",
@@ -1322,7 +1322,7 @@ window.PAINTINGS = [
       "result": "#6b6d71",
       "aim": "#56718a",
       "fit": 4.4,
-      "tip": "Near match to the full-palette colour (worked out by the app, not from the guide). The half pea of Burnt Umber softens bright blue into a natural moody London evening sky.",
+      "tip": "Near match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 1.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -1344,7 +1344,7 @@ window.PAINTINGS = [
       "result": "#939599",
       "aim": "#909aa8",
       "fit": 2.2,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Or scoop off a bit of Colour 1, add extra White and one tiny pinprick of Red so it meets the peach sky without turning green.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 2.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -1366,7 +1366,7 @@ window.PAINTINGS = [
       "result": "#d7bca4",
       "aim": "#d9bdab",
       "fit": 1,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Keep this pale and dusty rather than bright orange so the glowing yellow lamp looks much warmer later.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 3.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -1393,7 +1393,7 @@ window.PAINTINGS = [
       "result": "#c7bdb1",
       "aim": "#c4bcb2",
       "fit": 0.6,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). In dusk light, white metal looks warm pale grey. Save the brightest cream-white for the lights in Step 8.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 4.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -1420,7 +1420,7 @@ window.PAINTINGS = [
       "result": "#834125",
       "aim": "#8f2023",
       "fit": 6.5,
-      "tip": "Rough match to the full-palette colour (worked out by the app, not from the guide). No White in this mix! White turns red chalky pink; a rice grain of Yellow Ochre keeps it rich and warm.",
+      "tip": "Rough match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 5.",
       "parts": [
        {
         "tube": "burnt-sienna",
@@ -1442,7 +1442,7 @@ window.PAINTINGS = [
       "result": "#2c2d30",
       "aim": "#233146",
       "fit": 3.9,
-      "tip": "Near match to the full-palette colour (worked out by the app, not from the guide). A clean dark navy stripe right along the bottom of the carriages ties the white and red panels together.",
+      "tip": "Near match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 6.",
       "parts": [
        {
         "tube": "ivory-black",
@@ -1464,7 +1464,7 @@ window.PAINTINGS = [
       "result": "#d9a861",
       "aim": "#e2a256",
       "fit": 1.9,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Warm honey-amber for the train windows and lantern panes. Mix a little extra Burnt Sienna along the outer corners of the glass.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 7.",
       "parts": [
        {
         "tube": "yellow-ochre",
@@ -1491,7 +1491,7 @@ window.PAINTINGS = [
       "result": "#f6f1da",
       "aim": "#fef2d2",
       "fit": 1.5,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Your brightest colour on the whole canvas. Dab it thick straight from the knife or brush tip into the lamp bulb centre and window light bars.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 8.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -1513,7 +1513,7 @@ window.PAINTINGS = [
       "result": "#1c1d1f",
       "aim": "#1c1d1f",
       "fit": 0,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). For Step 5 brick dabs, pull a tiny bit of this pile aside and mix in a rice grain of Burnt Sienna so a few bricks show faint warmth.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 9.",
       "parts": [
        {
         "tube": "ivory-black",
@@ -1530,7 +1530,7 @@ window.PAINTINGS = [
       "result": "#605e5c",
       "aim": "#5d5f60",
       "fit": 0.7,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Mix it from two piles you already have. Paint it inside every window rectangle so the dark window edges are in place. The golden glow goes on top in Step 5.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 10.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -1557,7 +1557,7 @@ window.PAINTINGS = [
       "result": "#a87a51",
       "aim": "#a87a52",
       "fit": 0.1,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Add a little paint thinner (your Gamsol bottle) until it is watery, like weak tea. Use it for the Step 1 coat and the Step 2 lines. Burnt Sienna works too, it just comes out more orange.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 11.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -1589,7 +1589,7 @@ window.PAINTINGS = [
       "result": "#948f87",
       "aim": "#9d8e86",
       "fit": 1.3,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). One thin, slightly broken line along the top of the wall, just under the train. It separates the wall from the train.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 12.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -1616,7 +1616,7 @@ window.PAINTINGS = [
       "result": "#352a21",
       "aim": "#3b2620",
       "fit": 1.6,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Only slightly warmer than the wall. Tap a handful of loose brick shapes, more near the top, and leave most of the wall dark.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 13.",
       "parts": [
        {
         "tube": "burnt-umber",
@@ -1638,7 +1638,7 @@ window.PAINTINGS = [
       "result": "#d5975b",
       "aim": "#db9652",
       "fit": 1.2,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Brush it into the outer corners of each glass panel so the glass is brightest in the middle.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 14.",
       "parts": [
        {
         "tube": "yellow-ochre",
@@ -1665,7 +1665,7 @@ window.PAINTINGS = [
       "result": "#e8c68b",
       "aim": "#f1c88a",
       "fit": 1.5,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Half and half. One soft band under the bright bars, so the light seems to spread down the window.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 15.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -1692,7 +1692,7 @@ window.PAINTINGS = [
       "result": "#ca8e54",
       "aim": "#cc8d4e",
       "fit": 0.6,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). For the lower part of a window where the seats are, and one or two thin upright lines for poles. Optional.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 16.",
       "parts": [
        {
         "tube": "yellow-ochre",
@@ -1724,7 +1724,7 @@ window.PAINTINGS = [
       "result": "#b3aca1",
       "aim": "#b3aea6",
       "fit": 0.7,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Only a shade darker than the panels. Brush it lightly along the lower part of each white panel. Optional.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 17.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -1751,7 +1751,7 @@ window.PAINTINGS = [
       "result": "#7e4025",
       "aim": "#892222",
       "fit": 6.1,
-      "tip": "Rough match to the full-palette colour (worked out by the app, not from the guide). A thin strip down the edges of each red door. Squeeze the red only if you do this. No White. Optional.",
+      "tip": "Rough match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 18.",
       "parts": [
        {
         "tube": "burnt-sienna",
@@ -1773,7 +1773,7 @@ window.PAINTINGS = [
       "result": "#464847",
       "aim": "#44494f",
       "fit": 1.3,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). One thin line down the left side of the pole, where the sky light catches it. One line only. Optional.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 19.",
       "parts": [
        {
         "tube": "ivory-black",
@@ -1808,7 +1808,7 @@ window.PAINTINGS = [
       "result": "#507086",
       "aim": "#56718a",
       "fit": 1.1,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). The half pea of Burnt Umber softens bright blue into a natural moody London evening sky.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 1.",
       "parts": [
        {
         "tube": "french-ultramarine",
@@ -1840,7 +1840,7 @@ window.PAINTINGS = [
       "result": "#9b9daf",
       "aim": "#909aa8",
       "fit": 2,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Or scoop off a bit of Colour 1, add extra White and one tiny pinprick of Red so it meets the peach sky without turning green.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 2.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -1867,7 +1867,7 @@ window.PAINTINGS = [
       "result": "#d0bcb2",
       "aim": "#d9bdab",
       "fit": 1.6,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Keep this pale and dusty rather than bright orange so the glowing yellow lamp looks much warmer later.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 3.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -1899,7 +1899,7 @@ window.PAINTINGS = [
       "result": "#d0bcb2",
       "aim": "#c4bcb2",
       "fit": 1.7,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). In dusk light, white metal looks warm pale grey. Save the brightest cream-white for the lights in Step 8.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 4.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -1931,7 +1931,7 @@ window.PAINTINGS = [
       "result": "#8c2c27",
       "aim": "#8f2023",
       "fit": 1.8,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). No White in this mix! White turns red chalky pink; a rice grain of Yellow Ochre keeps it rich and warm.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 5.",
       "parts": [
        {
         "tube": "cad-red-deep-hue",
@@ -1953,7 +1953,7 @@ window.PAINTINGS = [
       "result": "#30364b",
       "aim": "#233146",
       "fit": 2.8,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). A clean dark navy stripe right along the bottom of the carriages ties the white and red panels together.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 6.",
       "parts": [
        {
         "tube": "french-ultramarine",
@@ -1975,7 +1975,7 @@ window.PAINTINGS = [
       "result": "#e4a458",
       "aim": "#e2a256",
       "fit": 0.6,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Warm honey-amber for the train windows and lantern panes. Mix a little extra Burnt Sienna along the outer corners of the glass.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 7.",
       "parts": [
        {
         "tube": "cad-yellow-pale-hue",
@@ -2007,7 +2007,7 @@ window.PAINTINGS = [
       "result": "#f7f5d3",
       "aim": "#fef2d2",
       "fit": 1.1,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Your brightest colour on the whole canvas. Dab it thick straight from the knife or brush tip into the lamp bulb centre and window light bars.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 8.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -2029,7 +2029,7 @@ window.PAINTINGS = [
       "result": "#39333e",
       "aim": "#1c1d1f",
       "fit": 10.3,
-      "tip": "Out of reach for this palette; nearest it can do to the full-palette colour (worked out by the app, not from the guide). For Step 5 brick dabs, pull a tiny bit of this pile aside and mix in a rice grain of Burnt Sienna so a few bricks show faint warmth.",
+      "tip": "Out of reach for this palette; nearest it can do to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 9.",
       "parts": [
        {
         "tube": "cad-red-deep-hue",
@@ -2051,7 +2051,7 @@ window.PAINTINGS = [
       "result": "#5b5f61",
       "aim": "#5d5f60",
       "fit": 0.3,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Mix it from two piles you already have. Paint it inside every window rectangle so the dark window edges are in place. The golden glow goes on top in Step 5.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 10.",
       "parts": [
        {
         "tube": "cad-red-deep-hue",
@@ -2083,7 +2083,7 @@ window.PAINTINGS = [
       "result": "#a67951",
       "aim": "#a87a52",
       "fit": 0.5,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Add a little paint thinner (your Gamsol bottle) until it is watery, like weak tea. Use it for the Step 1 coat and the Step 2 lines. Burnt Sienna works too, it just comes out more orange.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 11.",
       "parts": [
        {
         "tube": "cad-yellow-pale-hue",
@@ -2115,7 +2115,7 @@ window.PAINTINGS = [
       "result": "#a58c7f",
       "aim": "#9d8e86",
       "fit": 1.4,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). One thin, slightly broken line along the top of the wall, just under the train. It separates the wall from the train.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 12.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -2147,7 +2147,7 @@ window.PAINTINGS = [
       "result": "#443136",
       "aim": "#3b2620",
       "fit": 4.8,
-      "tip": "Near match to the full-palette colour (worked out by the app, not from the guide). Only slightly warmer than the wall. Tap a handful of loose brick shapes, more near the top, and leave most of the wall dark.",
+      "tip": "Near match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 13.",
       "parts": [
        {
         "tube": "cad-red-deep-hue",
@@ -2169,7 +2169,7 @@ window.PAINTINGS = [
       "result": "#de9554",
       "aim": "#db9652",
       "fit": 0.6,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Brush it into the outer corners of each glass panel so the glass is brightest in the middle.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 14.",
       "parts": [
        {
         "tube": "cad-yellow-pale-hue",
@@ -2201,7 +2201,7 @@ window.PAINTINGS = [
       "result": "#f6c879",
       "aim": "#f1c88a",
       "fit": 1.9,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Half and half. One soft band under the bright bars, so the light seems to spread down the window.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 15.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -2228,7 +2228,7 @@ window.PAINTINGS = [
       "result": "#cd8d4d",
       "aim": "#cc8d4e",
       "fit": 0.2,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). For the lower part of a window where the seats are, and one or two thin upright lines for poles. Optional.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 16.",
       "parts": [
        {
         "tube": "cad-yellow-pale-hue",
@@ -2255,7 +2255,7 @@ window.PAINTINGS = [
       "result": "#aeb2a1",
       "aim": "#b3aea6",
       "fit": 1.6,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Only a shade darker than the panels. Brush it lightly along the lower part of each white panel. Optional.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 17.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -2287,7 +2287,7 @@ window.PAINTINGS = [
       "result": "#862c28",
       "aim": "#892222",
       "fit": 1.6,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). A thin strip down the edges of each red door. Squeeze the red only if you do this. No White. Optional.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 18.",
       "parts": [
        {
         "tube": "cad-red-deep-hue",
@@ -2309,7 +2309,7 @@ window.PAINTINGS = [
       "result": "#414950",
       "aim": "#44494f",
       "fit": 0.5,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). One thin line down the left side of the pole, where the sky light catches it. One line only. Optional.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 19.",
       "parts": [
        {
         "tube": "french-ultramarine",
@@ -2982,7 +2982,7 @@ window.PAINTINGS = [
       "result": "#7a7c80",
       "aim": "#3b85a9",
       "fit": 8.6,
-      "tip": "Rough match to the full-palette colour (worked out by the app, not from the guide). Start with the White and add Phthalo Blue one rice grain at a time: it is very strong. The tiny dot of Burnt Umber stops it looking neon.",
+      "tip": "Rough match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 1.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -3004,7 +3004,7 @@ window.PAINTINGS = [
       "result": "#939599",
       "aim": "#49a3c0",
       "fit": 9.1,
-      "tip": "Rough match to the full-palette colour (worked out by the app, not from the guide). Lighter and a touch greener than Colour 1, so the dark left palm stands out sharply against it later.",
+      "tip": "Rough match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 2.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -3026,7 +3026,7 @@ window.PAINTINGS = [
       "result": "#898b8f",
       "aim": "#5b96b7",
       "fit": 7.4,
-      "tip": "Rough match to the full-palette colour (worked out by the app, not from the guide). The tiny dot of red tips the blue towards soft lavender, which stops the join turning muddy green when it touches the peach.",
+      "tip": "Rough match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 3.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -3048,7 +3048,7 @@ window.PAINTINGS = [
       "result": "#ddd1c2",
       "aim": "#eacec5",
       "fit": 2.1,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Keep this very pale, almost warm cream with a hint of blush. Pull a little aside with extra White for the cloud wisp.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 4.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -3075,7 +3075,7 @@ window.PAINTINGS = [
       "result": "#e8c68b",
       "aim": "#f5c684",
       "fit": 2,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Warm cream, not pure white. That saves your brightest white for the final dabs in Step 7.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 5.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -3102,7 +3102,7 @@ window.PAINTINGS = [
       "result": "#e0c172",
       "aim": "#f4bc5c",
       "fit": 3.3,
-      "tip": "Near match to the full-palette colour (worked out by the app, not from the guide). Richer and more golden than the cream above it. Sweep it across the lower middle of the tower, just below the palm shadows.",
+      "tip": "Near match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 6.",
       "parts": [
        {
         "tube": "yellow-ochre",
@@ -3124,7 +3124,7 @@ window.PAINTINGS = [
       "result": "#cfab8a",
       "aim": "#c9a68b",
       "fit": 1.7,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). A bit darker and greyer than the sunny cream. Blending Colour 5 into Colour 7 is what makes the tower look round.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 7.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -3156,7 +3156,7 @@ window.PAINTINGS = [
       "result": "#a68e6b",
       "aim": "#aa8e6e",
       "fit": 0.8,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Keep this clearly lighter than the real palm trees, so it reads as a shadow lying flat on the wall.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 8.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -3188,7 +3188,7 @@ window.PAINTINGS = [
       "result": "#332d26",
       "aim": "#412015",
       "fit": 4.5,
-      "tip": "Near match to the full-palette colour (worked out by the app, not from the guide). No White at all. Add 1 drop of Refined Linseed Oil when you paint thin lines and leaf tips.",
+      "tip": "Near match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 9.",
       "parts": [
        {
         "tube": "ivory-black",
@@ -3210,7 +3210,7 @@ window.PAINTINGS = [
       "result": "#af6a35",
       "aim": "#ab6c31",
       "fit": 1,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Brush it lightly along the leaf edges that face the sunset so they look lit by warm light.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 10.",
       "parts": [
        {
         "tube": "yellow-ochre",
@@ -3237,7 +3237,7 @@ window.PAINTINGS = [
       "result": "#f7f3e3",
       "aim": "#fbf3e2",
       "fit": 0.5,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Your brightest colour. Lift it thick on the knife tip and press it on. Do not blend it away.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 11.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -3267,7 +3267,7 @@ window.PAINTINGS = [
       "result": "#7a7c80",
       "aim": "#3b85a9",
       "fit": 8.6,
-      "tip": "Rough match to the full-palette colour (worked out by the app, not from the guide). Start with the White and add Phthalo Blue one rice grain at a time: it is very strong. The tiny dot of Burnt Umber stops it looking neon.",
+      "tip": "Rough match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 1.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -3289,7 +3289,7 @@ window.PAINTINGS = [
       "result": "#939599",
       "aim": "#49a3c0",
       "fit": 9.1,
-      "tip": "Rough match to the full-palette colour (worked out by the app, not from the guide). Lighter and a touch greener than Colour 1, so the dark left palm stands out sharply against it later.",
+      "tip": "Rough match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 2.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -3311,7 +3311,7 @@ window.PAINTINGS = [
       "result": "#898b8f",
       "aim": "#5b96b7",
       "fit": 7.4,
-      "tip": "Rough match to the full-palette colour (worked out by the app, not from the guide). The tiny dot of red tips the blue towards soft lavender, which stops the join turning muddy green when it touches the peach.",
+      "tip": "Rough match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 3.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -3333,7 +3333,7 @@ window.PAINTINGS = [
       "result": "#e7cfb9",
       "aim": "#eacec5",
       "fit": 1.8,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Keep this very pale, almost warm cream with a hint of blush. Pull a little aside with extra White for the cloud wisp.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 4.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -3360,7 +3360,7 @@ window.PAINTINGS = [
       "result": "#e8c68b",
       "aim": "#f5c684",
       "fit": 2,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Warm cream, not pure white. That saves your brightest white for the final dabs in Step 7.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 5.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -3387,7 +3387,7 @@ window.PAINTINGS = [
       "result": "#e0c172",
       "aim": "#f4bc5c",
       "fit": 3.3,
-      "tip": "Near match to the full-palette colour (worked out by the app, not from the guide). Richer and more golden than the cream above it. Sweep it across the lower middle of the tower, just below the palm shadows.",
+      "tip": "Near match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 6.",
       "parts": [
        {
         "tube": "yellow-ochre",
@@ -3409,7 +3409,7 @@ window.PAINTINGS = [
       "result": "#c9a78c",
       "aim": "#c9a68b",
       "fit": 0.3,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). A bit darker and greyer than the sunny cream. Blending Colour 5 into Colour 7 is what makes the tower look round.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 7.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -3436,7 +3436,7 @@ window.PAINTINGS = [
       "result": "#a88c6b",
       "aim": "#aa8e6e",
       "fit": 0.7,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Keep this clearly lighter than the real palm trees, so it reads as a shadow lying flat on the wall.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 8.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -3468,7 +3468,7 @@ window.PAINTINGS = [
       "result": "#352a21",
       "aim": "#412015",
       "fit": 3.6,
-      "tip": "Near match to the full-palette colour (worked out by the app, not from the guide). No White at all. Add 1 drop of Refined Linseed Oil when you paint thin lines and leaf tips.",
+      "tip": "Near match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 9.",
       "parts": [
        {
         "tube": "burnt-umber",
@@ -3490,7 +3490,7 @@ window.PAINTINGS = [
       "result": "#ae6e37",
       "aim": "#ab6c31",
       "fit": 0.9,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Brush it lightly along the leaf edges that face the sunset so they look lit by warm light.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 10.",
       "parts": [
        {
         "tube": "yellow-ochre",
@@ -3517,7 +3517,7 @@ window.PAINTINGS = [
       "result": "#f7f3e3",
       "aim": "#fbf3e2",
       "fit": 0.5,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Your brightest colour. Lift it thick on the knife tip and press it on. Do not blend it away.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 11.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -3547,7 +3547,7 @@ window.PAINTINGS = [
       "result": "#547da3",
       "aim": "#3b85a9",
       "fit": 2.9,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Start with the White and add Phthalo Blue one rice grain at a time: it is very strong. The tiny dot of Burnt Umber stops it looking neon.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 1.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -3574,7 +3574,7 @@ window.PAINTINGS = [
       "result": "#79a0bf",
       "aim": "#49a3c0",
       "fit": 4.5,
-      "tip": "Near match to the full-palette colour (worked out by the app, not from the guide). Lighter and a touch greener than Colour 1, so the dark left palm stands out sharply against it later.",
+      "tip": "Near match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 2.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -3601,7 +3601,7 @@ window.PAINTINGS = [
       "result": "#6a93b5",
       "aim": "#5b96b7",
       "fit": 1.7,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). The tiny dot of red tips the blue towards soft lavender, which stops the join turning muddy green when it touches the peach.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 3.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -3628,7 +3628,7 @@ window.PAINTINGS = [
       "result": "#e2d4cd",
       "aim": "#eacec5",
       "fit": 1.8,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Keep this very pale, almost warm cream with a hint of blush. Pull a little aside with extra White for the cloud wisp.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 4.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -3660,7 +3660,7 @@ window.PAINTINGS = [
       "result": "#f6c879",
       "aim": "#f5c684",
       "fit": 1.5,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Warm cream, not pure white. That saves your brightest white for the final dabs in Step 7.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 5.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -3687,7 +3687,7 @@ window.PAINTINGS = [
       "result": "#f4bc62",
       "aim": "#f4bc5c",
       "fit": 0.6,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Richer and more golden than the cream above it. Sweep it across the lower middle of the tower, just below the palm shadows.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 6.",
       "parts": [
        {
         "tube": "cad-yellow-pale-hue",
@@ -3714,7 +3714,7 @@ window.PAINTINGS = [
       "result": "#c9a984",
       "aim": "#c9a68b",
       "fit": 1.4,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). A bit darker and greyer than the sunny cream. Blending Colour 5 into Colour 7 is what makes the tower look round.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 7.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -3746,7 +3746,7 @@ window.PAINTINGS = [
       "result": "#ad8d6e",
       "aim": "#aa8e6e",
       "fit": 0.5,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Keep this clearly lighter than the real palm trees, so it reads as a shadow lying flat on the wall.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 8.",
       "parts": [
        {
         "tube": "titanium-white",
@@ -3778,7 +3778,7 @@ window.PAINTINGS = [
       "result": "#443136",
       "aim": "#412015",
       "fit": 6.2,
-      "tip": "Rough match to the full-palette colour (worked out by the app, not from the guide). No White at all. Add 1 drop of Refined Linseed Oil when you paint thin lines and leaf tips.",
+      "tip": "Rough match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 9.",
       "parts": [
        {
         "tube": "cad-red-deep-hue",
@@ -3800,7 +3800,7 @@ window.PAINTINGS = [
       "result": "#b16947",
       "aim": "#ab6c31",
       "fit": 3,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Brush it lightly along the leaf edges that face the sunset so they look lit by warm light.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 10.",
       "parts": [
        {
         "tube": "cad-red-deep-hue",
@@ -3827,7 +3827,7 @@ window.PAINTINGS = [
       "result": "#f7f6dd",
       "aim": "#fbf3e2",
       "fit": 1.3,
-      "tip": "Close match to the full-palette colour (worked out by the app, not from the guide). Your brightest colour. Lift it thick on the knife tip and press it on. Do not blend it away.",
+      "tip": "Close match to the full-palette colour (the small swatch). Worked out by the app, not from the guide, so test a dab before you rely on it. Use it where the guide uses Colour 11.",
       "parts": [
        {
         "tube": "titanium-white",

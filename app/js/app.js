@@ -13,18 +13,25 @@
     painting: 'tube-train', palette: 'full',
     custom: saved.custom || {},   // key -> [{ id, name, parts: [{ tube, parts }] }]
     extras: saved.extras || {},   // key -> extra tube ids added by hand
+    layout: saved.layout === 'group' ? 'group' : 'number',  // palette layout: number order or grouped by the guide's steps
     selected: new Set(), draft: []
   };
+  // A palette key the painting really has (full, zorn, or any added later), else 'full'
+  const palKey = (painting, k) => PAINTING[painting] && Object.prototype.hasOwnProperty.call(PAINTING[painting].palettes, k) ? k : 'full';
   const hashRoute = location.hash.slice(1).split('/');
-  if (PAINTING[hashRoute[0]] || hashRoute[0] === 'free') { state.painting = hashRoute[0]; state.palette = hashRoute[1] === 'zorn' ? 'zorn' : 'full'; }
-  else if (saved.painting) { state.painting = saved.painting; state.palette = saved.palette || 'full'; }
+  if (PAINTING[hashRoute[0]] || hashRoute[0] === 'free') { state.painting = hashRoute[0]; state.palette = palKey(hashRoute[0], hashRoute[1]); }
+  else if (PAINTING[saved.painting] || saved.painting === 'free') { state.painting = saved.painting; state.palette = palKey(saved.painting, saved.palette); }
 
   const key = () => state.painting === 'free' ? 'free' : state.painting + '/' + state.palette;
   const guide = () => PAINTING[state.painting];
   const guideColours = () => guide() ? guide().palettes[state.palette].colours : [];
+  // Palette names for the picker: "Full palette" -> "Full"; others also say how many tubes they use
+  // Palette labels come from the guide data: short for the picker ("Zorn (4 tubes)"), name for sentences
+  const pal = k => guide().palettes[k];
+  const palShort = (k, narrow) => { const t = pal(k).short || pal(k).name; return narrow ? t.replace(/\s*\(.*\)$/, '') : t; };
   const customPiles = () => (state.custom[key()] = state.custom[key()] || []);
   function persist() {
-    try { localStorage.setItem(STORE, JSON.stringify({ painting: state.painting, palette: state.palette, custom: state.custom, extras: state.extras })); } catch (e) {}
+    try { localStorage.setItem(STORE, JSON.stringify({ painting: state.painting, palette: state.palette, layout: state.layout, custom: state.custom, extras: state.extras })); } catch (e) {}
     try { history.replaceState(null, '', '#' + (state.painting === 'free' ? 'free' : key())); } catch (e) {}
   }
 
@@ -49,53 +56,79 @@
     const byN = Object.fromEntries(cols.map(c => [c.n, c]));
     const hexOf = c => c.result || Scene.mixParts(c.parts.map(p => ({ tube: p.tube, parts: p.v })));
     const g = cols.map(c => ({
-      id: key() + '#' + c.n, kind: 'guide', label: c.n || 'S', colour: hexOf(c), data: c,
+      id: key() + '#' + c.n, kind: 'guide', label: c.n || 'S', colour: hexOf(c), data: c, group: c.group,
       // streaks only for ingredients that make up a real share of the pile
       inputs: (() => { const tot = c.parts.reduce((s, p) => s + p.v, 0); return c.parts.filter(p => p.v / tot >= 0.12).map(p => p.tube ? TUBE[p.tube].hex : (byN[p.colour] ? hexOf(byN[p.colour]) : '#888888')); })()
     }));
     const m = customPiles().map((p, i) => ({
-      id: p.id, kind: 'custom', label: 'M' + (i + 1), colour: Scene.mixParts(p.parts), data: p,
+      id: p.id, kind: 'custom', label: 'M' + (i + 1), colour: Scene.mixParts(p.parts), data: p, group: 'mine',
       inputs: p.parts.filter(q => q.parts > 0).map(q => TUBE[q.tube].hex)
     }));
     return [...g, ...m];
   }
 
   // ---------- shell ----------
+  // SF Symbol-like line icons, drawn by hand
+  const ICON = (d, w = 22) => `<svg viewBox="0 0 22 22" width="${w}" height="${w}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const I = {
+    tube: '<path d="M7 3h8v4l-1 2v9a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V9L7 7z"/><path d="M7 7h8"/>',
+    save: '<path d="M11 3v11M6.5 9.5 11 14l4.5-4.5"/><path d="M4 15v2.5A1.5 1.5 0 0 0 5.5 19h11a1.5 1.5 0 0 0 1.5-1.5V15"/>',
+    load: '<path d="M11 14V3M6.5 7.5 11 3l4.5 4.5"/><path d="M4 15v2.5A1.5 1.5 0 0 0 5.5 19h11a1.5 1.5 0 0 0 1.5-1.5V15"/>',
+    copy: '<rect x="7" y="7" width="11" height="12" rx="2.5"/><path d="M15 7V5.5A2.5 2.5 0 0 0 12.5 3h-6A2.5 2.5 0 0 0 4 5.5v7A2.5 2.5 0 0 0 6.5 15H7"/>',
+    close: '<path d="M6 6l10 10M16 6 6 16"/>',
+    check: '<path d="M5 11.5l4 4L17 7"/>',
+    more: '<circle cx="5" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="11" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="17" cy="11" r="1.3" fill="currentColor" stroke="none"/>',
+    minus: '<path d="M6 11h10"/>', plus: '<path d="M6 11h10M11 6v10"/>',
+    arrow: '<path d="M8.5 5.5 14 11l-5.5 5.5"/>',
+    updown: '<path d="M7.5 8 11 4.5 14.5 8M7.5 14l3.5 3.5 3.5-3.5"/>'
+  };
   document.body.insertAdjacentHTML('afterbegin', `
   <div class="app">
-    <div class="tray mat">
+    <header class="bar">
       <div class="pick">
-        <select id="paintingSel" aria-label="Painting">
-          ${PAINTINGS.map(p => `<option value="${p.id}">${esc(p.title)}</option>`).join('')}
-          <option value="free">Free mixing</option>
-        </select>
-        <svg id="pickChevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <label class="pill glass">
+          <select id="paintingSel" aria-label="Painting">
+            ${PAINTINGS.map(p => `<option value="${p.id}">${esc(p.title)}</option>`).join('')}
+            <option value="free">Free mixing</option>
+          </select>
+          ${ICON(I.updown, 16)}
+        </label>
       </div>
-      <div class="seg" id="paletteSeg" role="group" aria-label="Palette">
-        <button data-pal="full">Full</button><button data-pal="zorn">Zorn</button>
+      <div class="pick pal" id="paletteWrap">
+        <label class="pill glass">
+          <select id="paletteSel" aria-label="Palette"></select>
+          ${ICON(I.updown, 16)}
+        </label>
       </div>
       <div class="acts">
-        <button class="icon-btn" id="menuBtn" aria-label="More" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="7.6" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="16.4" cy="12" r="1.5" fill="currentColor"/></svg></button>
-        <div class="menu mat" id="menu" role="menu" hidden>
-          <button role="menuitem" id="tubesBtn">Tubes<svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h8v4l-1 2v9a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V9L7 7z"/><path d="M7 7h8"/></svg></button>
-          <button role="menuitem" id="saveBtn">Save palette<svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3v11M6.5 9.5 11 14l4.5-4.5"/><path d="M4 15v2.5A1.5 1.5 0 0 0 5.5 19h11a1.5 1.5 0 0 0 1.5-1.5V15"/></svg></button>
-          <button role="menuitem" id="importBtn">Import palette<svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 14V3M6.5 7.5 11 3l4.5 4.5"/><path d="M4 15v2.5A1.5 1.5 0 0 0 5.5 19h11a1.5 1.5 0 0 0 1.5-1.5V15"/></svg></button>
-          <button role="menuitem" id="aiBtn">Copy prompt for AI<svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="11" height="12" rx="2"/><path d="M15 7V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg></button>
+        <button class="round glass" id="menuBtn" aria-label="More" aria-haspopup="true" aria-expanded="false">${ICON(I.more, 24)}</button>
+        <div class="menu glass strong" id="menu" role="menu" hidden>
+          <div id="layoutRow">
+            <p class="menu-label" id="layoutLabel">Layout</p>
+            <div class="seg" id="layoutSeg" role="group" aria-labelledby="layoutLabel">
+              <span class="thumb"></span><button data-layout="number" aria-pressed="false">Numbered</button><button data-layout="group" aria-pressed="false">Grouped</button>
+            </div>
+            <hr>
+          </div>
+          <button role="menuitem" id="tubesBtn">${ICON(I.tube)}Tubes</button>
+          <button role="menuitem" id="saveBtn">${ICON(I.save)}Save palette</button>
+          <button role="menuitem" id="importBtn">${ICON(I.load)}Import palette</button>
+          <button role="menuitem" id="aiBtn">${ICON(I.copy)}Copy prompt for AI</button>
         </div>
       </div>
-    </div>
+    </header>
     <div class="stage" id="stage"><div class="palette-box" id="paletteBox"></div></div>
-    <div class="slip mat" id="slip"></div>
+    <div class="dock"><i class="probe" id="slipProbe" aria-hidden="true"></i><div class="slip glass" id="slip" aria-live="polite"></div></div>
 
-    <aside class="box mat" id="box" aria-label="Tubes">
+    <aside class="box glass strong" id="box" aria-label="Tubes">
       <div class="grabber"></div>
-      <div class="sheet-head"><h2>Tubes</h2><button class="text-btn bold" id="closeBox">Done</button></div>
+      <div class="sheet-head"><h2>Tubes</h2><button class="round ok trail" id="closeBox" aria-label="Done">${ICON(I.check)}</button></div>
       <div class="box-scroll" id="tubeList"></div>
     </aside>
 
     <div class="sheet" id="sheet">
-      <div class="card">
-        <div class="sheet-head"><button class="text-btn" id="cancelImport" style="grid-column:1;justify-self:start">Cancel</button><h2 id="sheetTitle">Import a palette</h2></div>
+      <div class="card glass strong" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <div class="sheet-head"><button class="round plain lead" id="cancelImport" aria-label="Cancel">${ICON(I.close)}</button><h2 id="sheetTitle">Import a palette</h2></div>
         <textarea id="importText" placeholder="Paste palette JSON here, or the answer your AI gave you"></textarea>
         <div class="row">
           <label class="btn">Choose file<input type="file" accept=".json,application/json" id="importFile" hidden></label>
@@ -103,7 +136,7 @@
         </div>
       </div>
     </div>
-    <div class="toast mat" id="toast"></div>
+    <div class="toast glass strong" id="toast" role="status"></div>
   </div>`);
 
   const box = $('#paletteBox');
@@ -121,6 +154,9 @@
   function fit() {
     const st = $('#stage');
     const cs = getComputedStyle(st);
+    // The palette always gets the whole stage. Where it has room to spare (limited by width), it sits
+    // where it will be once the recipe sheet opens, so tapping a pile does not move the paint.
+    const slip = $('#slip'), extra = slip.classList.contains('open') ? 0 : Math.max(0, $('#slipProbe').offsetHeight - slip.offsetHeight);
     const aw = st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     const ah = st.clientHeight - 8;
     const ratio = V.w / V.h;
@@ -130,6 +166,7 @@
     let w = bw, h = bw / ratio;
     if (h > bh) { h = bh; w = bh * ratio; }
     const nw = Math.floor(w) + 'px', nh = Math.floor(h) + 'px';
+    box.style.top = Math.max((turned ? w : h) / 2 + 4, (st.clientHeight - extra) / 2) + 'px';
     if (box.style.width === nw && box.style.height === nh && scene) { drawOverlay(); return; }
     box.style.width = nw; box.style.height = nh;
     draw();
@@ -137,10 +174,12 @@
 
   function draw() {
     piles = pileList();
-    scene = Scene.build({ tubes: tubesOnPalette(), piles, selected: state.selected, turned });
+    scene = Scene.build({ tubes: tubesOnPalette(), piles, selected: state.selected, turned,
+      layout: state.painting === 'free' ? 'number' : state.layout, groups: (guide() && guide().groups) || [] });
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     try { Renderer.draw(scene, { w: box.clientWidth, h: box.clientHeight, dpr }); } catch (e) { console.error(e); }
     drawOverlay(); drawTray(); drawSlip(); drawList(); persist();
+    requestAnimationFrame(fit);
   }
 
   function drawOverlay() {
@@ -157,6 +196,13 @@
         svg += `<g transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)})${turned ? ' rotate(90)' : ''}"><circle r="${r}" fill="#f5f3ef" stroke="rgba(0,0,0,.25)" stroke-width=".8"/><text text-anchor="middle" dy="${(fs * 0.36).toFixed(1)}" font-size="${fs.toFixed(1)}" font-weight="700" fill="#1d1d1f">${b.label}</text></g>`;
       }
     });
+    // Group captions for the grouped layout: (x, y) is the start of the baseline
+    (scene.labels || []).forEach(l => {
+      const t = `<text font-size="11" font-weight="600" fill="#000" stroke="rgba(255,255,255,.3)" stroke-width="2" paint-order="stroke" text-anchor="start"`;
+      svg += turned
+        ? `<g transform="translate(${l.x.toFixed(1)} ${l.y.toFixed(1)}) rotate(90)">${t} x="0" y="0">${esc(l.text)}</text></g>`
+        : `${t} x="${l.x.toFixed(1)}" y="${l.y.toFixed(1)}">${esc(l.text)}</text>`;
+    });
     overlay.innerHTML = svg;
   }
 
@@ -164,13 +210,34 @@
     const narrow = innerWidth < 520;
     [...$('#paintingSel').options].forEach(o => { const p = PAINTING[o.value]; if (p) o.textContent = narrow ? p.short : p.title; });
     $('#paintingSel').value = state.painting;
-    // size the select to its current text so the chevron sits right after it
-    const m = document.createElement('span'); m.style.cssText = 'position:absolute;visibility:hidden;font-size:17px;font-weight:600;white-space:nowrap';
-    m.textContent = $('#paintingSel').selectedOptions[0].textContent; document.body.appendChild(m);
-    const w = Math.min(m.getBoundingClientRect().width + 34, $('.pick').clientWidth);
-    m.remove(); $('#paintingSel').style.width = w + 'px'; $('#pickChevron').style.left = (w - 20) + 'px';
-    $('#paletteSeg').hidden = state.painting === 'free';
-    document.querySelectorAll('#paletteSeg button').forEach(b => b.classList.toggle('on', b.dataset.pal === state.palette));
+    $('#paletteWrap').hidden = state.painting === 'free';
+    if (guide()) {
+      const keys = Object.keys(guide().palettes);
+      $('#paletteSel').innerHTML = keys.map(k => `<option value="${esc(k)}">${esc(palShort(k, narrow))}</option>`).join('');
+      $('#paletteSel').value = state.palette;
+    }
+    hug($('#paletteSel')); hug($('#paintingSel'));
+    $('#layoutRow').hidden = state.painting === 'free';
+    setSeg($('#layoutSeg'), 'layout', state.layout);
+  }
+  // Size a picker to its current text (same type as the select) so the capsule hugs it
+  function hug(sel) {
+    if (sel.closest('[hidden]')) return;
+    const cs = getComputedStyle(sel);
+    const m = document.createElement('span'); m.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font:${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily};letter-spacing:${cs.letterSpacing}`;
+    m.textContent = sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : ''; document.body.appendChild(m);
+    const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    sel.style.width = '';
+    const max = sel.id === 'paintingSel' ? sel.closest('.pick').clientWidth : 240;
+    sel.style.width = Math.min(Math.ceil(m.getBoundingClientRect().width + pad + 2), max) + 'px';
+    m.remove();
+  }
+  // Segmented control: mark the chosen button and slide the thumb under it
+  function setSeg(seg, attr, value) {
+    const bs = [...seg.querySelectorAll('button')];
+    bs.forEach(b => b.setAttribute('aria-pressed', String(b.dataset[attr] === value)));
+    seg.style.setProperty('--n', bs.length);
+    seg.style.setProperty('--i', Math.max(0, bs.findIndex(b => b.dataset[attr] === value)));
   }
 
   // ---------- the slip under the palette ----------
@@ -199,24 +266,31 @@
   function partChip(p) {
     const pct = `<span class="pct">${p.pct}</span>`;
     if (p.tube) return `<span class="chip"><span class="dot" style="background:${p.hex}"></span>${esc(p.amt)} ${esc(p.name)}${p.optional ? ' (optional)' : ''}${pct}</span>`;
-    return `<button class="chip ref" data-goto="${p.colour}"><span class="dot" style="background:${p.hex}"></span>${esc(p.amt)} ${esc(p.name)}${pct}</button>`;
+    return `<button class="chip ref" data-goto="${p.colour}" aria-label="${esc(p.amt + ' ' + p.name + ', ' + p.pct + '. Show its recipe')}"><span class="dot" style="background:${p.hex}"></span>${esc(p.amt)} ${esc(p.name)}${pct}${ICON(I.arrow, 14)}</button>`;
   }
   function stepperHtml(parts) {
     const pct = shares(parts.map(p => p.parts));
-    return parts.map((p, i) => `<span class="chip"><span class="dot" style="background:${TUBE[p.tube].hex}"></span>${esc(TUBE_LABEL(p.tube))}
-      <button class="step" data-i="${i}" data-d="-1" aria-label="Less">&minus;</button><b>${p.parts}</b><button class="step" data-i="${i}" data-d="1" aria-label="More">+</button><span class="pct">${pct[i]}</span></span>`).join('');
+    return parts.map((p, i) => `<span class="chip mix"><span class="dot" style="background:${TUBE[p.tube].hex}"></span><span class="nm">${esc(TUBE_LABEL(p.tube))}</span>
+      <button class="step" data-i="${i}" data-d="-1" aria-label="Less ${esc(TUBE_LABEL(p.tube))}">${ICON(I.minus, 16)}</button><b>${p.parts}</b><button class="step" data-i="${i}" data-d="1" aria-label="More ${esc(TUBE_LABEL(p.tube))}">${ICON(I.plus, 16)}</button><span class="pct">${pct[i]}</span></span>`).join('');
   }
   const customBar = parts => { const pct = shares(parts.map(p => p.parts)); return splitBar(parts.map((p, i) => ({ v: p.parts, hex: TUBE[p.tube].hex, name: TUBE_LABEL(p.tube), pct: pct[i] })).filter(i => i.v > 0)); };
   const ratio = parts => parts.filter(p => p.parts > 0).map(p => `${p.parts} ${p.parts === 1 ? 'part' : 'parts'} ${TUBE_LABEL(p.tube)}`).join(' : ');
 
+  // The slip: a small capsule when nothing is chosen, an inset sheet once a colour is chosen
   function drawSlip() {
     const slip = $('#slip');
     const sel = piles.find(p => state.selected.has(p.id));
+    const head = (colour, title, sub, action, aim) => `<div class="head${aim ? ' has-aim' : ''}"><div class="sw" style="background:${colour}"></div>${aim ? `<div class="aim" style="background:${aim}" role="img" aria-label="Aim: the full-palette colour" title="Aim: the full-palette colour"><span>aim</span></div>` : ''}
+      <div class="titles"><div class="title">${title}</div><div class="sub">${sub}</div></div>${action || ''}
+      <button class="round" id="closeSlip" aria-label="Close">${ICON(I.close, 16)}</button></div>`;
+    const open = state.draft.length || sel;
+    slip.className = 'slip glass ' + (open ? 'open strong' : 'peek');
     if (state.draft.length) {
       const parts = state.draft, mixed = Scene.mixParts(parts), rgb = Scene.rgbParts(parts);
-      slip.innerHTML = `<div class="sw" style="background:${mixed}"></div>
-        <div class="body"><div class="title">New mix</div>${customBar(parts)}<div class="chips">${stepperHtml(parts)}</div><div class="sub">${ratio(parts) || 'Add some parts'} · <span class="rgb" style="background:${rgb}"></span> plain RGB would give this</div></div>
-        <button class="btn primary" id="putBtn" ${parts.filter(p => p.parts > 0).length < 2 ? 'disabled' : ''}>Mix</button>`;
+      slip.innerHTML = head(mixed, 'New mix', parts.length === 1 ? 'Tap another tube to add it' : `${parts.length} tubes`,
+        `<button class="btn primary" id="putBtn" ${parts.filter(p => p.parts > 0).length < 2 ? 'disabled' : ''}>Mix</button>`) +
+        `<div class="body">${customBar(parts)}<div class="chips">${stepperHtml(parts)}</div>
+        <p class="note">${esc(ratio(parts) || 'Add some parts')} · <span class="rgb" style="background:${rgb}"></span> plain RGB would give this</p></div>`;
       bindSteppers(parts, true);
       $('#putBtn').onclick = () => {
         const id = 'm' + Date.now().toString(36);
@@ -225,24 +299,23 @@
       };
     } else if (sel && sel.kind === 'guide') {
       const c = sel.data, cols = guideColours(), items = guideItems(c, cols);
-      slip.innerHTML = `<div class="sw" style="background:${sel.colour}"></div>
-        <div class="body"><div class="title">${c.n ? c.n + '. ' : ''}${esc(c.name)}</div><div class="sub">${esc(c.step)}</div>
-        ${splitBar(items)}<div class="chips">${items.map(partChip).join('')}</div>
-        <div class="tip">${esc(c.tip)}</div></div>`;
+      slip.innerHTML = head(sel.colour, `${c.n ? c.n + '. ' : ''}${esc(c.name)}`, esc(c.step), '', c.aim) +
+        `<div class="body">${splitBar(items)}<div class="chips">${items.map(partChip).join('')}</div>
+        ${c.tip ? `<p class="tip">${esc(c.tip)}</p>` : ''}</div>`;
       slip.querySelectorAll('[data-goto]').forEach(b => b.onclick = () => { state.selected = new Set([key() + '#' + b.dataset.goto]); draw(); });
     } else if (sel && sel.kind === 'custom') {
       const parts = sel.data.parts;
-      slip.innerHTML = `<div class="sw" style="background:${sel.colour}"></div>
-        <div class="body"><div class="title">${sel.label} · your mix</div>${customBar(parts)}<div class="chips">${stepperHtml(parts)}</div><div class="sub">${ratio(parts)}</div></div>
-        <button class="btn danger" id="delBtn">Scrape off</button>`;
+      slip.innerHTML = head(sel.colour, sel.label, 'Your mix', `<button class="btn danger" id="delBtn">Scrape off</button>`) +
+        `<div class="body">${customBar(parts)}<div class="chips">${stepperHtml(parts)}</div><p class="note">${esc(ratio(parts))}</p></div>`;
       bindSteppers(parts, false);
       $('#delBtn').onclick = () => { state.custom[key()] = customPiles().filter(p => p.id !== sel.id); state.selected.clear(); draw(); };
     } else {
       const n = guideColours().length;
-      slip.innerHTML = `<p class="hint">${state.painting === 'free'
-        ? 'Tap two or more tubes to mix a colour.'
-        : `${n} colours for ${esc(guide().title)}, ${state.palette === 'zorn' ? '4-tube Zorn' : 'full'} palette. Tap a pile for its recipe, or tap tubes to mix your own.`}</p>`;
+      slip.innerHTML = state.painting === 'free'
+        ? '<strong>Free mixing</strong><span>Tap two or more tubes to mix a colour</span>'
+        : `<strong>${n} colours, ${esc(pal(state.palette).name)}</strong><span>${esc(pal(state.palette).about || 'Tap a pile for its recipe, or tubes to mix')}</span>`;
     }
+    if (open) $('#closeSlip').onclick = () => { state.selected.clear(); state.draft = []; draw(); };
   }
   function bindSteppers(parts, isDraft) {
     $('#slip').querySelectorAll('.step').forEach(b => b.onclick = () => {
@@ -297,15 +370,27 @@
   });
 
   // ---------- tray actions ----------
-  $('#paintingSel').onchange = e => { state.painting = e.target.value; state.selected.clear(); state.draft = []; draw(); };
-  document.querySelectorAll('#paletteSeg button').forEach(b => b.onclick = () => { state.palette = b.dataset.pal; state.selected.clear(); state.draft = []; draw(); });
+  $('#paintingSel').onchange = e => { state.painting = e.target.value; state.palette = palKey(state.painting, state.palette); state.selected.clear(); state.draft = []; draw(); };
+  $('#paletteSel').onchange = e => { state.palette = palKey(state.painting, e.target.value); state.selected.clear(); state.draft = []; draw(); };
+  document.querySelectorAll('#layoutSeg button').forEach(b => b.onclick = e => { e.stopPropagation(); state.layout = b.dataset.layout; draw(); });
   const menu = $('#menu'), menuBtn = $('#menuBtn');
   const closeMenu = () => { menu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); };
-  menuBtn.onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; menuBtn.setAttribute('aria-expanded', String(!menu.hidden)); };
-  menu.addEventListener('click', closeMenu);
+  menuBtn.onclick = e => {
+    e.stopPropagation(); menu.hidden = !menu.hidden; menuBtn.setAttribute('aria-expanded', String(!menu.hidden));
+    if (!menu.hidden) menu.querySelector('[role=menuitem]').focus({ preventScroll: true });
+  };
+  menu.addEventListener('click', e => { if (e.target.closest('[role=menuitem]')) closeMenu(); });
   document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) closeMenu(); });
-  $('#tubesBtn').onclick = () => $('#box').classList.add('open');
+  $('#tubesBtn').onclick = () => { $('#box').classList.add('open'); $('#closeBox').focus({ preventScroll: true }); };
   $('#closeBox').onclick = () => $('#box').classList.remove('open');
+  // Escape closes whatever is on top
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (!menu.hidden) { closeMenu(); menuBtn.focus(); }
+    else if ($('#sheet').classList.contains('open')) $('#sheet').classList.remove('open');
+    else if ($('#box').classList.contains('open')) $('#box').classList.remove('open');
+    else if (state.selected.size || state.draft.length) { state.selected.clear(); state.draft = []; draw(); }
+  });
 
   const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1800); };
   // The clipboard only works on https or localhost. Elsewhere, show the text so it can be copied by hand.
@@ -333,7 +418,7 @@
     try {
       const raw = $('#importText').value;
       const d = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
-      if (PAINTING[d.painting] || d.painting === 'free') { state.painting = d.painting; state.palette = d.palette === 'zorn' ? 'zorn' : 'full'; }
+      if (PAINTING[d.painting] || d.painting === 'free') { state.painting = d.painting; state.palette = palKey(d.painting, d.palette); }
       else state.painting = 'free';
       state.extras[key()] = (d.tubes || []).filter(id => TUBE[id]);
       state.custom[key()] = (d.piles || []).map((p, i) => ({ id: 'm' + Date.now().toString(36) + i, name: p.name || 'Mix', parts: (p.parts || []).filter(q => TUBE[q.tube] && q.parts > 0).map(q => ({ tube: q.tube, parts: Math.round(q.parts) || 1 })) })).filter(p => p.parts.length);
@@ -343,7 +428,7 @@
   };
   $('#aiBtn').onclick = () => {
     const g = guide();
-    const context = g ? `I am painting "${g.title}" (guide: ${g.url}) on the ${state.palette === 'zorn' ? '4-tube Zorn' : 'full'} palette. The guide already gives me these colours:\n${guideColours().filter(c => c.n).map(c => `- Colour ${c.n}: ${c.name}`).join('\n')}\n\n` : '';
+    const context = g ? `I am painting "${g.title}" (guide: ${g.url}) on the ${pal(state.palette).name}${pal(state.palette).about ? ` (${pal(state.palette).about.replace(/\.$/, '')})` : ''}. The guide already gives me these colours:\n${guideColours().filter(c => c.n).map(c => `- Colour ${c.n}: ${c.name}`).join('\n')}\n\n` : '';
     const prompt = `I paint in oils and plan my palette in a small web app. ${context}Please suggest extra mixes and answer with JSON only, in exactly this shape:
 
 {
@@ -370,8 +455,8 @@ What I want to mix: [describe it here]`;
   window.addEventListener('hashchange', () => {
     const [p, pal] = location.hash.slice(1).split('/');
     if (!(PAINTING[p] || p === 'free')) return;
-    if (p === state.painting && (pal === 'zorn' ? 'zorn' : 'full') === state.palette) return;
-    state.painting = p; state.palette = pal === 'zorn' ? 'zorn' : 'full';
+    if (p === state.painting && palKey(p, pal) === state.palette) return;
+    state.painting = p; state.palette = palKey(p, pal);
     state.selected.clear(); state.draft = []; draw();
   });
 
