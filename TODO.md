@@ -30,17 +30,15 @@ Everything Hash has asked for on this project, in order, and where it stands.
 
 ## Next
 
-- [x] 21st.dev look on branch `ui-21st-react` (pushed), preview: https://paint-colours-21st.hashirm.workers.dev. Motion Primitives by ibelick (MIT): sliding highlights, rolling numbers, morphing recipe title. 21st.dev now needs a signed-in account for component code, so only this author was used
-- [?] Hash to compare https://paint-colours-21st.hashirm.workers.dev with https://colours.hashir.dev and decide
-- [ ] Delete the `paint-colours-preview` Worker once no longer needed (ask first)
-- [ ] React hydration warning (#418) logged once per load; comes from the scaffold's SPA mode, page works
+- [x] 21st.dev variant tried and rejected by Hash (12 Dec). Lessons saved in the vault note "21st.dev and Web UI Libraries - Trial and Lessons - 2026-12-12". Branches `ui-21st` and `ui-21st-react` and both preview Workers deleted
+- [x] Bug fixed: Reset everything from `/free` now clears everything (tested on live; the old build failed the same test)
+- [x] Import: "Choose file" reachable by keyboard
+- [x] Vault: link added to "Oil Painting - Kit, Guides and Progress"; the at3ch-app note now records that static builds work
+- [x] BRIEF.md: private paths removed
 
 ## Open
 
-- [ ] Bug on live: Reset everything does nothing when started from `/free` (the app remounts on the way to a painting and the reset is lost)
-
-- [ ] Try it on a real iPhone and iPad: glass, safe areas above Safari's bottom bar, home-screen app, smoothness
-- [ ] Import: "Choose file" cannot be reached with the keyboard
-- [ ] Strength card from real tubes (each tube with white at 1:1, 1:4, 1:10, photographed in daylight) to replace estimated strengths and tube colours
-- [?] Add the link to the vault note "Oil Painting - Kit, Guides and Progress"
-- [?] Public repo: BRIEF.md shows the vault path; an old commit names the employer in RESEARCH.md. Clean up or leave
+- [?] Try it on a real iPhone and iPad: glass, safe areas above Safari's bottom bar, home-screen app, smoothness. Needs Hash: this Mac has no iOS Simulator and agent device access is off
+- [?] Strength card from real tubes (each tube with white at 1:1, 1:4 and 1:10, photographed in daylight) to replace estimated strengths and tube colours. Needs Hash to paint it
+- [?] Public repo history: old commits still contain the vault path and the employer name. Removing them means rewriting history and force-pushing `main`. Hash to decide
+- [ ] React hydration warning (#418) logged once per load. Harmless. Ruled out: the TanStack devtools (warning stays without them, now dev-only anyway). A development build did not run as served, so the exact mismatch is still unknown
