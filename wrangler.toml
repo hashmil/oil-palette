@@ -1,10 +1,14 @@
-# Static site for colours.hashir.dev. Deploy: wrangler deploy
+# Static site for colours.hashir.dev. Build first, then deploy:
+#   (cd web && bun install && bun run build) && wrangler deploy
 name = "paint-colours"
 compatibility_date = "2026-12-01"
 workers_dev = false
 
 [assets]
-directory = "./app"
+# The TanStack Start app's static build (SPA mode): index.html is the shell for every route
+directory = "./web/dist/client"
+# Deep links such as /galle-lighthouse/zorn have no file of their own: serve index.html
+not_found_handling = "single-page-application"
 
 [[routes]]
 pattern = "colours.hashir.dev"

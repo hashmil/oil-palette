@@ -1,12 +1,13 @@
 // Fits the tinting strength of each tube so the app's mixing model reproduces the guides' own recipes
 // (full and Zorn, both paintings) as closely as possible. White is fixed at 1.
 // The guides' colours are estimates written by Claude, not measured paint, so this aligns the app with
-// the guides; it does not make it physically exact. Prints the strengths; copy them into app/js/tubes.js.
-const fs = require('fs'), path = require('path'), vm = require('vm');
-const APP = path.join(__dirname, '..', 'app', 'js');
-const spectral = require(path.join(APP, 'spectral-3.0.0.min.js'));
-const ctx = {}; vm.runInNewContext(fs.readFileSync(path.join(APP, 'tubes.js'), 'utf8').replace(/window\./g, 'this.'), ctx);
-const w = {}; vm.runInNewContext(fs.readFileSync(path.join(APP, 'paintings.js'), 'utf8').replace(/window\./g, 'this.'), w);
+// the guides; it does not make it physically exact. Prints the strengths; copy them into web/src/lib/paint/tubes.ts.
+// Needs Node 23 or later, which loads .ts files, and bun install in web/.
+const path = require('path');
+const WEB = path.join(__dirname, '..', 'web');
+const spectral = require(path.join(WEB, 'node_modules', 'spectral.js'));
+const ctx = require(path.join(WEB, 'src', 'lib', 'paint', 'tubes.ts'));
+const w = { PAINTINGS: require(path.join(WEB, 'src', 'lib', 'paint', 'paintings.json')) };
 const TUBE = Object.fromEntries(ctx.TUBES.map(t => [t.id, t]));
 
 // Flatten recipes that use other colours into tube amounts
