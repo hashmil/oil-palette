@@ -6,7 +6,7 @@ import {
   useNavigate,
   useParams,
 } from "@tanstack/react-router";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { PaintApp } from "@/components/paint/paint-app";
 import { placeFromHash, type Place } from "@/lib/paint/model";
@@ -22,10 +22,15 @@ function AppLayout() {
   const free = pathname === "/free";
   const painting = free ? "free" : params.painting;
   const palette = free ? "full" : params.palette;
-  const place = useMemo<Place | null>(
+  const routed = useMemo<Place | null>(
     () => (painting && palette ? { painting, palette } : null),
     [painting, palette],
   );
+  // Keep the last palette while the address changes (for example /free to a painting),
+  // so the app stays mounted: no flash, and no state lost half way through an action
+  const [last, setLast] = useState<Place | null>(routed);
+  if (routed && routed !== last) setLast(routed);
+  const place = routed ?? last;
 
   const go = (p: Place) =>
     p.painting === "free"

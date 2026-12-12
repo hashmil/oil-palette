@@ -36,9 +36,9 @@ The guides also use a Zorn palette (Titanium White, Yellow Ochre, Cadmium Red De
 
 ## Palette layout he already uses
 
-His palette is a clear rectangular acrylic palette. The tube-train guide has a "palette set-up" drawing at the top of its Colours section (sideways palette, weekend layout): tubes in a row along the far edge, white set apart with the most space, warm to cool order, open mixing space in the middle. Read the live page before designing the layout: https://pages.hashir.dev/tube-train (open, no password). Source is in `~/Dev/personal/oil-painting-first-study/tube-train/build.py`; read it, do not edit it.
+His palette is a clear rectangular acrylic palette. The tube-train guide has a "palette set-up" drawing at the top of its Colours section (sideways palette, weekend layout): tubes in a row along the far edge, white set apart with the most space, warm to cool order, open mixing space in the middle. Read the live page before designing the layout: https://pages.hashir.dev/tube-train (open, no password). The guide is built from a separate private repo; read it, do not edit it.
 
-Vault context (read only): `~/Obsidian/HM/01_Areas/Personal/Oil Painting - Kit, Guides and Progress.md`. Palette photos from real sessions are in `~/Dev/personal/oil-painting-first-study/tube-train/progress/` (look for the palette shots). Use these as the visual reference for what his palette really looks like.
+Context: his private notes on kit and progress, and palette photos from real painting sessions (look for the palette shots). Use these as the visual reference for what his palette really looks like.
 
 ## The open question: how to render it
 

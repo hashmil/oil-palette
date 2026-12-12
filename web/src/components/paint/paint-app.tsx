@@ -419,6 +419,12 @@ export function PaintApp({
       body: "This clears every mix you made on every painting and palette, the tubes you added, and your layout and palette choices. The app starts as on your first visit. This cannot be undone.",
       action: "Reset",
       run: () => {
+        // Clear what is saved straight away: moving from /free to a painting must not bring it back
+        try {
+          localStorage.removeItem(STORE);
+        } catch {
+          // nothing saved, nothing to clear
+        }
         setCustom({});
         setExtras({});
         setLayout("number");

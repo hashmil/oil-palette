@@ -1,15 +1,12 @@
-import { TanStackDevtools } from "@tanstack/react-devtools";
 import type { QueryClient } from "@tanstack/react-query";
 import {
   createRootRouteWithContext,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
-import { useEffect } from "react";
+import { lazy, useEffect } from "react";
 
 import { NotFound } from "@/components/not-found";
-import TanStackQueryDevtools from "@/integrations/tanstack-query/devtools";
 
 import appCss from "@/styles.css?url";
 
@@ -65,6 +62,10 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
   notFoundComponent: NotFound,
 });
 
+const DevTools = import.meta.env.DEV
+  ? lazy(() => import("@/integrations/devtools"))
+  : () => null;
+
 function RootDocument({ children }: { children: React.ReactNode }) {
   useServiceWorker();
   return (
@@ -74,16 +75,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         {children}
-        <TanStackDevtools
-          config={{ position: "bottom-left" }}
-          plugins={[
-            {
-              name: "Tanstack Router",
-              render: <TanStackRouterDevtoolsPanel />,
-            },
-            TanStackQueryDevtools,
-          ]}
-        />
+        {/* Developer tools are for development only: keep them out of the live bundle */}
+        {import.meta.env.DEV ? <DevTools /> : null}
         <Scripts />
       </body>
     </html>

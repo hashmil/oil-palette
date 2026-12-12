@@ -24,6 +24,7 @@ export function ImportDialog({
   onImport: () => void;
 }) {
   const area = useRef<HTMLTextAreaElement>(null);
+  const file = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (open && selectText) requestAnimationFrame(() => area.current?.select());
   }, [open, selectText]);
@@ -49,18 +50,26 @@ export function ImportDialog({
           aria-label="Palette JSON"
         />
         <div className="row">
-          <label className="btn">
+          {/* A real button opens the hidden picker, so the keyboard can reach it */}
+          <button
+            type="button"
+            className="btn"
+            onClick={() => file.current?.click()}
+          >
             Choose file
-            <input
-              type="file"
-              accept=".json,application/json"
-              hidden
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) void f.text().then(onText);
-              }}
-            />
-          </label>
+          </button>
+          <input
+            ref={file}
+            type="file"
+            accept=".json,application/json"
+            hidden
+            tabIndex={-1}
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) void f.text().then(onText);
+              e.target.value = "";
+            }}
+          />
           <button type="button" className="btn primary" onClick={onImport}>
             Import
           </button>
