@@ -21,17 +21,17 @@ Everything Hash has asked for on this project, in order, and where it stands.
 - [x] Three more palettes worked out by the app: Apelles, Earth, Primary triad (with an aim swatch and how close each gets)
 - [x] Tube strengths refitted to all 53 guide recipes (error 6.3 to 3.2)
 
-## In progress
+## Done on 12 December (port)
 
 - [x] Port to Aborady's scaffold (TanStack Start, Tailwind, shadcn), static build, on branch `tanstack` (pushed). Preview: https://paint-colours-preview.hashirm.workers.dev
 - [x] Smooth animation throughout (on `tanstack`): palette shrinks smoothly as the recipe sheet opens, sheets, menus, layout cross-fade, split bar
 - [x] "Scrape all off" with Undo, and "Reset everything" (on `tanstack`)
-- [?] Hash to compare the preview with https://colours.hashir.dev and decide
+- [x] Hash approved: TanStack version merged to `main` and live at https://colours.hashir.dev (12 Dec 2026)
 
 ## Next
 
-- [ ] 21st.dev look as a branch on top of `tanstack`, with its own preview link. The plain-HTML attempt is parked on `ui-21st`; its picks were all shadcn components the scaffold already has, so a distinct look needs community components
-- [ ] Merge and deploy whichever version Hash picks, then delete the `paint-colours-preview` Worker
+- [~] 21st.dev look as a branch `ui-21st-react` from `main`, with its own preview link. Uses community components (the scaffold already has the shadcn set). The old plain-HTML attempt is parked on `ui-21st`
+- [ ] Delete the `paint-colours-preview` Worker once no longer needed (ask first)
 - [ ] React hydration warning (#418) logged once per load; comes from the scaffold's SPA mode, page works
 
 ## Open
