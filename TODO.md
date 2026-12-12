@@ -30,11 +30,14 @@ Everything Hash has asked for on this project, in order, and where it stands.
 
 ## Next
 
-- [~] 21st.dev look as a branch `ui-21st-react` from `main`, with its own preview link. Uses community components (the scaffold already has the shadcn set). The old plain-HTML attempt is parked on `ui-21st`
+- [x] 21st.dev look on branch `ui-21st-react` (pushed), preview: https://paint-colours-21st.hashirm.workers.dev. Motion Primitives by ibelick (MIT): sliding highlights, rolling numbers, morphing recipe title. 21st.dev now needs a signed-in account for component code, so only this author was used
+- [?] Hash to compare https://paint-colours-21st.hashirm.workers.dev with https://colours.hashir.dev and decide
 - [ ] Delete the `paint-colours-preview` Worker once no longer needed (ask first)
 - [ ] React hydration warning (#418) logged once per load; comes from the scaffold's SPA mode, page works
 
 ## Open
+
+- [ ] Bug on live: Reset everything does nothing when started from `/free` (the app remounts on the way to a painting and the reset is lost)
 
 - [ ] Try it on a real iPhone and iPad: glass, safe areas above Safari's bottom bar, home-screen app, smoothness
 - [ ] Import: "Choose file" cannot be reached with the keyboard
