@@ -1,0 +1,11 @@
+# Static site for colours.hashir.dev. Deploy: wrangler deploy
+name = "paint-colours"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[assets]
+directory = "./app"
+
+[[routes]]
+pattern = "colours.hashir.dev"
+custom_domain = true
