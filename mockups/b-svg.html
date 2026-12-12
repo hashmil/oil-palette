@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Palette, route B: SVG filters</title>
+<link rel="stylesheet" href="shared/app.css">
+</head>
+<body>
+<script>window.ROUTE_LABEL = 'B · SVG filters';</script>
+<script src="vendor/spectral-3.0.0.min.js"></script>
+<script src="shared/tubes.js"></script>
+<script src="shared/scene.js"></script>
+<script>
+// Route B: SVG filters. Each blob gets a filter: blurred alpha plus stretched turbulence
+// make a height map, then feDiffuseLighting and feSpecularLighting light it.
+// The blob is drawn inside a rotated group so the turbulence ridges follow the knife or tube.
+window.Renderer = (function () {
+  let host;
+  const V = PALETTE.view;
+  const LIGHT_AZ = 225; // light from the top left (SVG azimuth, degrees)
+  const f = n => n.toFixed(1);
+  const pathD = pts => 'M' + pts.map(([x, y]) => f(x) + ' ' + f(y)).join(' L') + 'Z';
+  const lineD = pts => 'M' + pts.map(([x, y]) => f(x) + ' ' + f(y)).join(' L');
+
+  function seedOf(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 997; return h; }
+
+  function blobSvg(b, i) {
+    const deg = (b.angle !== undefined ? b.angle * 180 / Math.PI : (SLOTS[b.ref] ? SLOTS[b.ref].a : 0));
+    const id = 'pf' + i;
+    const az = LIGHT_AZ - deg;
+    const rad = deg * Math.PI / 180;
+    // shadow offset (2, 3) in page space, expressed in the rotated frame
+    const sx = 2.2 * Math.cos(-rad) - 3 * Math.sin(-rad), sy = 2.2 * Math.sin(-rad) + 3 * Math.cos(-rad);
+    const xs = b.outline.map(p => p[0]), ys = b.outline.map(p => p[1]);
+    const pad = 14, R = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / 2 + pad;
+    const flat = b.flat;
+    const filter = `
+    <filter id="${id}" filterUnits="userSpaceOnUse" x="${f(b.x - R)}" y="${f(b.y - R)}" width="${f(2 * R)}" height="${f(2 * R)}" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="${flat ? 1.6 : 3.8}" result="b"/>
+      <feTurbulence type="fractalNoise" baseFrequency="${flat ? '0.03 0.22' : '0.05 0.32'}" numOctaves="2" seed="${seedOf(b.key)}" result="t"/>
+      <feColorMatrix in="t" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="ta"/>
+      <feComposite in="b" in2="ta" operator="arithmetic" k1="0" k2="${flat ? 0.7 : 1}" k3="${flat ? 0.45 : 0.28}" k4="0" result="h0"/>
+      <feComposite in="h0" in2="SourceAlpha" operator="in" result="h"/>
+      <feDiffuseLighting in="h" surfaceScale="${flat ? 2.6 : 4.2}" diffuseConstant="1.2" lighting-color="#fff" result="d"><feDistantLight azimuth="${f(az)}" elevation="52"/></feDiffuseLighting>
+      <feSpecularLighting in="h" surfaceScale="${flat ? 2.6 : 4.2}" specularConstant="0.9" specularExponent="${flat ? 30 : 22}" lighting-color="#fff" result="s"><feDistantLight azimuth="${f(az)}" elevation="52"/></feSpecularLighting>
+      <feComposite in="SourceGraphic" in2="d" operator="arithmetic" k1="0.78" k2="0.28" k3="0" k4="0" result="lit"/>
+      <feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/>
+      <feComposite in="lit" in2="s2" operator="arithmetic" k1="0" k2="1" k3="0.75" k4="0" result="paint"/>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="${flat ? 1.4 : 2.2}" result="sb"/>
+      <feOffset in="sb" dx="${f(sx)}" dy="${f(sy)}" result="so"/>
+      <feFlood flood-color="#000" flood-opacity=".38"/>
+      <feComposite in2="so" operator="in" result="sh"/>
+      <feMerge><feMergeNode in="sh"/><feMergeNode in="paint"/></feMerge>
+    </filter>`;
+    const clipId = 'pc' + i;
+    const streaks = b.streaks.length ? `<clipPath id="${clipId}"><path d="${pathD(b.outline)}"/></clipPath>
+      <g clip-path="url(#${clipId})">${b.streaks.map(s => `<path d="${lineD(s.pts)}" stroke="${s.colour}" stroke-width="${f(s.width)}" fill="none" stroke-linecap="round"/>`).join('')}</g>` : '';
+    const body = `<g transform="rotate(${f(deg)} ${f(b.x)} ${f(b.y)})"><g filter="url(#${id})"><g transform="rotate(${f(-deg)} ${f(b.x)} ${f(b.y)})">
+      <path d="${pathD(b.outline)}" fill="${b.colour}"/>${streaks}</g></g></g>`;
+    return { filter, body };
+  }
+
+  return {
+    mount(el) { host = el; },
+    draw(scene) {
+      const parts = scene.blobs.map(blobSvg);
+      const h = PALETTE.hole;
+      const holePath = `M${h.cx - h.rx} ${h.cy} a${h.rx} ${h.ry} 0 1 0 ${2 * h.rx} 0 a${h.rx} ${h.ry} 0 1 0 ${-2 * h.rx} 0Z`;
+      host.querySelector('svg.paint')?.remove();
+      host.insertAdjacentHTML('afterbegin', `<svg class="paint" viewBox="${V.x} ${V.y} ${V.w} ${V.h}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="palShadow" x="-10%" y="-10%" width="120%" height="125%"><feGaussianBlur stdDeviation="6"/><feOffset dx="4" dy="7"/></filter>
+          <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          ${parts.map(p => p.filter).join('')}
+        </defs>
+        <path d="${PALETTE.outline} ${holePath}" fill="rgba(40,36,30,.28)" fill-rule="evenodd" filter="url(#palShadow)"/>
+        <path d="${PALETTE.outline} ${holePath}" fill="rgba(255,255,255,.07)" fill-rule="evenodd"/>
+        <path d="${PALETTE.outline} ${holePath}" fill="url(#sheen)" fill-rule="evenodd"/>
+        <path d="${PALETTE.outline}" fill="none" stroke="rgba(0,0,0,.18)" transform="translate(1.2 1.4)"/>
+        <path d="${holePath}" fill="none" stroke="rgba(0,0,0,.18)" transform="translate(-1 -1.2)"/>
+        <path d="${PALETTE.outline}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.6"/>
+        <path d="${holePath}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.6"/>
+        ${parts.map(p => p.body).join('')}
+      </svg>`);
+    }
+  };
+})();
+</script>
+<script src="shared/app.js"></script>
+</body>
+</html>

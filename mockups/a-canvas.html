@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Palette, route A: Canvas 2D</title>
+<link rel="stylesheet" href="shared/app.css">
+</head>
+<body>
+<script>window.ROUTE_LABEL = 'A · Canvas 2D';</script>
+<script src="vendor/spectral-3.0.0.min.js"></script>
+<script src="shared/tubes.js"></script>
+<script src="shared/scene.js"></script>
+<script src="shared/soft.js"></script>
+<script>
+// Route A: Canvas 2D. Shapes filled flat, then shaded with inner shadows,
+// a radial highlight and embossed ridge lines (a light line and a dark line side by side).
+window.Renderer = (function () {
+  let cv, ctx;
+  const V = PALETTE.view, L = { x: -0.7, y: -0.7 }; // light from the top left
+
+  function poly(pts) { const p = new Path2D(); pts.forEach(([x, y], i) => i ? p.lineTo(x, y) : p.moveTo(x, y)); p.closePath(); return p; }
+  function line(pts) { const p = new Path2D(); pts.forEach(([x, y], i) => i ? p.lineTo(x, y) : p.moveTo(x, y)); return p; }
+
+  function palette() {
+    const pal = new Path2D(PALETTE.outline);
+    const h = PALETTE.hole;
+    const hole = new Path2D(); hole.ellipse(h.cx, h.cy, h.rx, h.ry, 0, 0, Math.PI * 2);
+    const plate = new Path2D(); plate.addPath(pal); plate.addPath(hole);
+    // shadow cast on the paper (clear plastic casts a faint one)
+    soft(ctx, 6 * scale, 'rgba(40,36,30,.28)', () => { ctx.translate(4, 7); ctx.fill(plate, 'evenodd'); });
+    // the clear sheet
+    ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fill(plate, 'evenodd');
+    // soft reflection across the sheet
+    ctx.save(); ctx.clip(plate, 'evenodd');
+    const g = ctx.createLinearGradient(0, 0, 620, 415);
+    g.addColorStop(0, 'rgba(255,255,255,.10)'); g.addColorStop(.45, 'rgba(255,255,255,0)'); g.addColorStop(.7, 'rgba(255,255,255,.05)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 620, 415); ctx.restore();
+    // cut edges catch light
+    ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.stroke(pal); ctx.stroke(hole);
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(0,0,0,.18)';
+    ctx.save(); ctx.translate(1.2, 1.4); ctx.stroke(pal); ctx.restore();
+    ctx.save(); ctx.translate(-1, -1.2); ctx.stroke(hole); ctx.restore();
+  }
+
+  function innerShadow(path, dx, dy, blur, colour, op) {
+    ctx.save(); ctx.clip(path);
+    ctx.globalCompositeOperation = op || 'source-over';
+    const ring = new Path2D(); ring.rect(-100, -100, 900, 700); ring.addPath(path);
+    ctx.shadowColor = colour; ctx.shadowBlur = blur * scale; ctx.shadowOffsetX = dx * scale; ctx.shadowOffsetY = dy * scale;
+    ctx.fillStyle = '#000'; ctx.fill(ring, 'evenodd');
+    ctx.restore();
+  }
+
+  let scale = 1;
+  function blob(b) {
+    const p = poly(b.outline);
+    // cast shadow on the plastic
+    soft(ctx, (b.flat ? 1.5 : 2.5) * scale, 'rgba(0,0,0,.35)', () => { ctx.translate(b.flat ? 1.5 : 2.5, b.flat ? 2 : 3.2); ctx.fill(p); });
+    ctx.fillStyle = b.colour; ctx.fill(p);
+    // streaks of partly mixed paint
+    if (b.streaks.length) {
+      ctx.save(); ctx.clip(p); ctx.lineCap = 'round';
+      b.streaks.forEach(s => { ctx.lineWidth = s.width; soft(ctx, 0.8 * scale, s.colour, () => ctx.stroke(line(s.pts))); });
+      ctx.restore();
+    }
+    // body shading: dark on the far side from the light, bright rim near it
+    innerShadow(p, -3, -3.5, b.flat ? 3 : 6, 'rgba(0,0,0,.55)', 'multiply');
+    innerShadow(p, 2.5, 3, b.flat ? 2 : 4, 'rgba(255,255,255,.45)', 'screen');
+    if (!b.flat) {
+      ctx.save(); ctx.clip(p); ctx.globalCompositeOperation = 'screen';
+      const cx = b.x + (b.outline[0][0] - b.x) * 0, hx = cx - 4, hy = b.y - 5;
+      const rg = ctx.createRadialGradient(hx, hy, 0, hx, hy, 14);
+      rg.addColorStop(0, 'rgba(255,255,255,.35)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = rg; ctx.fillRect(hx - 20, hy - 20, 40, 40); ctx.restore();
+    }
+    // ridges: light edge towards the lamp, dark edge away from it
+    ctx.save(); ctx.clip(p); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    b.ridges.forEach(r => {
+      const path = line(r);
+      ctx.lineWidth = b.flat ? 0.9 : 1.1;
+      ctx.strokeStyle = 'rgba(0,0,0,.16)'; ctx.save(); ctx.translate(0.6, 0.7); ctx.stroke(path); ctx.restore();
+      ctx.strokeStyle = 'rgba(255,255,255,.26)'; ctx.save(); ctx.translate(-0.5, -0.6); ctx.stroke(path); ctx.restore();
+    });
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.restore();
+    // wet edge
+    ctx.lineWidth = .6; ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.stroke(p);
+  }
+
+  return {
+    mount(el) { cv = document.createElement('canvas'); el.appendChild(cv); ctx = cv.getContext('2d'); },
+    draw(scene, { w, h, dpr }) {
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      scale = w / V.w * dpr;
+      ctx.setTransform(scale, 0, 0, scale, -V.x * scale, -V.y * scale);
+      ctx.clearRect(V.x, V.y, V.w, V.h);
+      palette();
+      scene.blobs.forEach(blob);
+    }
+  };
+})();
+</script>
+<script src="shared/app.js"></script>
+</body>
+</html>
