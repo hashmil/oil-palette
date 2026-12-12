@@ -163,33 +163,65 @@
     return d;
   }
 
-  // Find n mixing spots in the open middle of the palette, as big as will fit.
+  // All open mixing spots for a pile size R, as rows in reading order on screen.
+  // Flat: rows run across. Turned (palette stood on its side): rows are the palette's columns, top to bottom.
+  function gridRows(R, tubes, turned, roomy) {
+    const poly = paletteOutline(), h = PALETTE.hole;
+    const sx = (roomy ? (turned ? 3.9 : 3.15) : 3.0) * R, sy = (roomy && !turned ? 2.6 : 2.05) * R, slots = [];
+    for (let y = 70 + R; y < 400; y += sy) {
+      for (let x = 30 + R * 1.3; x < 600; x += sx) {
+        if (!pointIn(poly, x, y) || edgeDist(poly, x, y) < R * 1.35 + 6) continue;
+        if (((x - h.cx) / (h.rx + R * 1.45 + 8)) ** 2 + ((y - h.cy) / (h.ry + R * 0.95 + 8)) ** 2 < 1) continue;
+        if (tubes.some(id => { const s = SLOTS[id]; const big = id === 'titanium-white'; return Math.hypot((x - s.x) / 1.2, y - s.y) < (big ? 48 : 26) + R; })) continue;
+        slots.push({ x, y });
+      }
+    }
+    const rowKey = turned ? q => -Math.round(q.x) : q => Math.round(q.y);
+    const along = turned ? q => q.y : q => q.x;
+    const rows = new Map();
+    slots.forEach(q => { const k = rowKey(q); if (!rows.has(k)) rows.set(k, []); rows.get(k).push(q); });
+    return [...rows.keys()].sort((p, q) => p - q).map(k => rows.get(k).sort((p, q) => along(p) - along(q)));
+  }
+
+  // Numbered layout: n spots in reading order, as big as will fit
   const slotCache = {};
   function pileSlots(n, tubes, turned) {
     const key = n + ':' + tubes.join(',') + ':' + !!turned;
     if (slotCache[key]) return slotCache[key];
-    const poly = paletteOutline(), h = PALETTE.hole;
     let best = { R: 14, slots: [] };
     for (let R = 34; R >= 14; R -= 2) {
-      const sx = 3.0 * R, sy = 2.05 * R, slots = [];
-      for (let row = 0, y = 70 + R; y < 400; row++, y += sy) {
-        for (let x = 30 + R * 1.3; x < 600; x += sx) {
-          if (!pointIn(poly, x, y) || edgeDist(poly, x, y) < R * 1.35 + 6) continue;
-          if (((x - h.cx) / (h.rx + R * 1.45 + 8)) ** 2 + ((y - h.cy) / (h.ry + R * 0.95 + 8)) ** 2 < 1) continue;
-          if (tubes.some(id => { const s = SLOTS[id]; const big = id === 'titanium-white'; return Math.hypot((x - s.x) / 1.2, y - s.y) < (big ? 48 : 26) + R; })) continue;
-          slots.push({ x, y });
-        }
-      }
+      const slots = gridRows(R, tubes, turned, false).flat();
       if (slots.length >= n) { best = { R, slots }; break; }
       if (slots.length > best.slots.length) best = { R, slots };
     }
-    // number them in reading order on screen: rows across when flat, and down the turned palette's columns
-    const order = turned ? (p, q) => Math.round(q.x - p.x) || p.y - q.y : (p, q) => Math.round(p.y - q.y) || p.x - q.x;
-    best.slots = best.slots.sort(order).slice(0, n);
+    best = { R: best.R, slots: best.slots.slice(0, n) };
     return (slotCache[key] = best);
   }
 
-  // state.tubes: tube ids on the palette. state.piles: [{ id, label, colour, inputs: [hex] }]
+  // Grouped layout: each group starts on a new row, with room above it for a caption
+  function groupSlots(sizes, tubes, turned) {
+    const key = 'g' + sizes.join('.') + ':' + tubes.join(',') + ':' + !!turned;
+    if (slotCache[key]) return slotCache[key];
+    let found = null;
+    for (let R = 34; R >= 12 && !found; R -= 2) {
+      const rows = gridRows(R, tubes, turned, true);
+      const out = [], starts = [];
+      let r = 0, ok = true;
+      for (const n of sizes) {
+        if (r >= rows.length) { ok = false; break; }
+        starts.push(out.length);
+        let left = n;
+        while (left > 0 && r < rows.length) { const take = rows[r].slice(0, left); out.push(...take); left -= take.length; r++; }
+        if (left > 0) { ok = false; break; }
+      }
+      if (ok) found = { R, slots: out, starts };
+    }
+    if (!found) { const f = pileSlots(sizes.reduce((a, b) => a + b, 0), tubes, turned); found = { ...f, starts: [] }; }
+    return (slotCache[key] = found);
+  }
+
+  // state: { tubes: [ids], piles: [{ id, label, colour, inputs, group }], selected: Set, turned,
+  //          layout: 'number' | 'group', groups: [{ id, label, short }] }
   function build(state) {
     const blobs = [];
     state.tubes.forEach(id => {
@@ -199,13 +231,31 @@
       const list = g.sub || [g];
       list.forEach((b, i) => blobs.push(Object.assign(b, { key: id + i, ref: id, kind: 'tube', colour: t.hex, x: slot.x, y: slot.y, selected: state.selected.has(id) })));
     });
-    const { R, slots } = pileSlots(state.piles.length, state.tubes, state.turned);
-    state.piles.forEach((p, i) => {
+    let piles = state.piles, R, slots, labels = [];
+    const groups = (state.groups || []).concat([{ id: 'mine', label: 'Your mixes', short: 'Your mixes' }]);
+    if (state.layout === 'group' && piles.length) {
+      const idx = id => { const i = groups.findIndex(g => g.id === id); return i < 0 ? groups.length : i; };
+      piles = piles.map((p, i) => ({ p, i })).sort((a, b) => idx(a.p.group) - idx(b.p.group) || a.i - b.i).map(o => o.p);
+      const runs = [];
+      piles.forEach(p => { const last = runs[runs.length - 1]; if (last && last.id === (p.group || 'other')) last.n++; else runs.push({ id: p.group || 'other', n: 1 }); });
+      ({ R, slots } = groupSlots(runs.map(g => g.n), state.tubes, state.turned));
+      const res = groupSlots(runs.map(g => g.n), state.tubes, state.turned);
+      res.starts.forEach((s, gi) => {
+        const q = res.slots[s]; if (!q) return;
+        const g = groups.find(x => x.id === runs[gi].id);
+        // caption sits just above the group's first pile on screen
+        labels.push(state.turned ? { text: g ? g.short : runs[gi].id, x: q.x + R * 1.62, y: q.y - R * 0.75 }
+                                 : { text: g ? g.short : runs[gi].id, x: q.x - R * 1.25, y: q.y - R * 1.02 });
+      });
+    } else {
+      ({ R, slots } = pileSlots(piles.length, state.tubes, state.turned));
+    }
+    piles.forEach((p, i) => {
       const slot = slots[i] || { x: 300, y: 200 };
       const b = pile(p.id, slot, R, p.colour, p.inputs);
-      blobs.push(Object.assign(b, { key: p.id, ref: p.id, kind: 'pile', label: p.label, colour: p.colour, x: slot.x, y: slot.y, selected: state.selected.has(p.id) }));
+      blobs.push(Object.assign(b, { key: p.id, ref: p.id, kind: 'pile', label: p.label, group: p.group, colour: p.colour, x: slot.x, y: slot.y, selected: state.selected.has(p.id) }));
     });
-    return { blobs, R, missing: Math.max(0, state.piles.length - slots.length) };
+    return { blobs, R, labels, missing: Math.max(0, piles.length - slots.length) };
   }
 
   function hit(scene, x, y) {

@@ -10,22 +10,23 @@ window.PALETTE = {
   view: { x: -18, y: -14, w: 656, h: 443 }
 };
 
-// Tinting strength (ts): 1 = Titanium White. PLACEHOLDERS until measured from a strength card. Six were fitted against the
-// guide's own recipes (whose result colours were authored by eye, not measured).
-// Strengths for Phthalo Blue, Viridian Hue and Ivory Black are guesses. Tube colours: tube-train and galle-lighthouse guides.
+// Tinting strength (ts): 1 = Titanium White. Fitted by tools/fit-strengths.cjs so the mixing model
+// reproduces the guides' 53 recipes (full and Zorn, both paintings), average error 3.2 (OKLab x 100).
+// The guides' colours are Claude's estimates, not measured paint: treat these as estimates too.
+// Viridian Hue (PG7) is held at 3; the guides only use tiny dots of it, too little to fit.
 // Pigment codes and opacity: Winsor & Newton Winton composition table,
 // uk.winsornewton.com/pages/winton-oil-colour (read 12 December 2026).
 window.TUBES = [
   { id: 'titanium-white', name: 'Titanium White', short: 'White', hex: '#f8f6f0', pigments: 'PW4, PW6', opacity: 'Opaque', ts: 1, hexSource: 'guide' },
-  { id: 'cad-yellow-pale-hue', name: 'Cadmium Yellow Pale Hue', short: 'Yellow Pale', hex: '#f2d14b', pigments: 'PY74', opacity: 'Opaque', ts: 0.8, hexSource: 'guide' },
-  { id: 'yellow-ochre', name: 'Yellow Ochre', short: 'Ochre', hex: '#c7963e', pigments: 'PY42', opacity: 'Opaque', ts: 0.6, hexSource: 'guide' },
-  { id: 'cad-red-deep-hue', name: 'Cadmium Red Deep Hue', short: 'Red Deep', hex: '#a62824', pigments: 'PO36, PR170', opacity: 'Opaque', ts: 2.5, hexSource: 'guide' },
-  { id: 'burnt-sienna', name: 'Burnt Sienna', short: 'B. Sienna', hex: '#9a4424', pigments: 'PR101', opacity: 'Transparent', ts: 2.5, hexSource: 'guide' },
-  { id: 'burnt-umber', name: 'Burnt Umber', short: 'B. Umber', hex: '#4b3021', pigments: 'PBr7', opacity: 'Opaque', ts: 3, hexSource: 'guide' },
-  { id: 'french-ultramarine', name: 'French Ultramarine', short: 'Ultramarine', hex: '#233978', pigments: 'PB29', opacity: 'Transparent', ts: 1.5, hexSource: 'guide' },
-  { id: 'phthalo-blue', name: 'Phthalo Blue', short: 'Phthalo', hex: '#0f4f73', pigments: 'PB15', opacity: 'Transparent', ts: 3.5, hexSource: 'guide' },
+  { id: 'cad-yellow-pale-hue', name: 'Cadmium Yellow Pale Hue', short: 'Yellow Pale', hex: '#f2d14b', pigments: 'PY74', opacity: 'Opaque', ts: 1.2, hexSource: 'guide' },
+  { id: 'yellow-ochre', name: 'Yellow Ochre', short: 'Ochre', hex: '#c7963e', pigments: 'PY42', opacity: 'Opaque', ts: 0.8, hexSource: 'guide' },
+  { id: 'cad-red-deep-hue', name: 'Cadmium Red Deep Hue', short: 'Red Deep', hex: '#a62824', pigments: 'PO36, PR170', opacity: 'Opaque', ts: 1, hexSource: 'guide' },
+  { id: 'burnt-sienna', name: 'Burnt Sienna', short: 'B. Sienna', hex: '#9a4424', pigments: 'PR101', opacity: 'Transparent', ts: 2, hexSource: 'guide' },
+  { id: 'burnt-umber', name: 'Burnt Umber', short: 'B. Umber', hex: '#4b3021', pigments: 'PBr7', opacity: 'Opaque', ts: 2.5, hexSource: 'guide' },
+  { id: 'french-ultramarine', name: 'French Ultramarine', short: 'Ultramarine', hex: '#233978', pigments: 'PB29', opacity: 'Transparent', ts: 2, hexSource: 'guide' },
+  { id: 'phthalo-blue', name: 'Phthalo Blue', short: 'Phthalo', hex: '#0f4f73', pigments: 'PB15', opacity: 'Transparent', ts: 8, hexSource: 'guide' },
   { id: 'viridian-hue', name: 'Viridian Hue', short: 'Viridian', hex: '#1c6c59', pigments: 'PG7', opacity: 'Transparent', ts: 3, hexSource: 'guide' },
-  { id: 'ivory-black', name: 'Ivory Black', short: 'Black', hex: '#1c1d1f', pigments: 'PBk9', opacity: 'Opaque', ts: 1.5, hexSource: 'guide' }
+  { id: 'ivory-black', name: 'Ivory Black', short: 'Black', hex: '#1c1d1f', pigments: 'PBk9', opacity: 'Opaque', ts: 2.5, hexSource: 'guide' }
 ];
 
 // Where each tube goes. The guide's 8 keep its order from the left:
