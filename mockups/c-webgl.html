@@ -67,7 +67,7 @@ window.Renderer = (function () {
 
     // paint
     vec3 c = lin(col.rgb / max(col.a, 1e-4));
-    float diff = max(dot(N, L), 0.0) * 0.85 + 0.28;
+    float diff = (max(dot(N, L), 0.0) * 0.85 + 0.28) / (L.z * 0.85 + 0.28); // flat paint shows its true colour
     vec3 Hv = normalize(L + vec3(0., 0., 1.));
     float nh = max(dot(N, Hv), 0.0);
     float spec = pow(nh, 90.0) * 0.55 + pow(nh, 14.0) * 0.06;

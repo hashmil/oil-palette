@@ -10,7 +10,7 @@ window.PALETTE = {
   view: { x: -18, y: -14, w: 656, h: 443 }
 };
 
-// Tinting strength (ts): 1 = Titanium White. Seven of these were fitted against the
+// Tinting strength (ts): 1 = Titanium White. PLACEHOLDERS until measured from a strength card. Six were fitted against the
 // guide's own recipes (whose result colours were authored by eye, not measured).
 // Phthalo Blue, Viridian Hue and Ivory Black are guesses from how the pigments behave.
 // Pigment codes and opacity: Winsor & Newton Winton composition table,

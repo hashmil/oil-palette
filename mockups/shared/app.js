@@ -184,13 +184,18 @@
     tubes: state.tubes,
     piles: state.piles.map(p => ({ name: p.name, parts: p.parts.map(q => ({ tube: q.tube, parts: q.parts })) }))
   });
+  // The clipboard only works on https or localhost. Elsewhere, show the text so it can be copied by hand.
+  function copyText(text, done) {
+    const fallback = () => { $('#importText').value = text; $('#sheet').classList.add('open'); $('#importText').select(); toast('Select all and copy this text'); };
+    if (!navigator.clipboard || !window.isSecureContext) return fallback();
+    navigator.clipboard.writeText(text).then(() => toast(done), fallback);
+  }
   $('#saveBtn').onclick = () => {
     const text = JSON.stringify(toJSON(), null, 2);
-    navigator.clipboard?.writeText(text).catch(() => {});
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
     a.download = 'palette.json'; a.click();
-    toast('Saved palette.json and copied it');
+    copyText(text, 'Saved palette.json and copied it');
   };
   $('#importBtn').onclick = () => $('#sheet').classList.add('open');
   $('#cancelImport').onclick = () => $('#sheet').classList.remove('open');
@@ -225,7 +230,7 @@ Phthalo Blue and Viridian Hue are very strong, so use them in small parts. My cu
 ${JSON.stringify(toJSON(), null, 2)}
 
 What I want to paint: [describe it here]`;
-    navigator.clipboard?.writeText(prompt).then(() => toast('Prompt copied. Paste it into your AI'), () => toast('Could not copy'));
+    copyText(prompt, 'Prompt copied. Paste it into your AI');
   };
 
   // The stage shrinks and grows with the mixing slip, so size the palette from the stage itself
