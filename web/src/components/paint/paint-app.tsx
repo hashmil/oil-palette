@@ -401,7 +401,7 @@ export function PaintApp({
       n = gone.length;
     ask({
       title: "Scrape all off?",
-      body: `This takes ${n === 1 ? "your 1 mix" : `all ${n} of your mixes`} off this palette. ${place.painting === "free" ? "The tubes stay." : "The guide's colours stay."}`,
+      body: `This takes ${n === 1 ? "your mix" : n === 2 ? "both your mixes" : `all ${n} of your mixes`} off this palette. ${place.painting === "free" ? "The tubes stay." : "The guide's colours stay."}`,
       action: "Scrape off",
       run: () => {
         setMine([]);
