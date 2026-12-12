@@ -56,7 +56,8 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(
       fetch(req)
         .then((res) => {
-          if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put("/", copy)); }
+          // Only pages: a picture opened in a tab must not replace the saved shell
+          if (res.ok && (res.headers.get("content-type") || "").includes("text/html")) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put("/", copy)); }
           return res;
         })
         .catch(() => caches.match("/", { cacheName: CACHE }).then((r) => r || Response.error())),

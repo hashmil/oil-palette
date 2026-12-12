@@ -1,15 +1,14 @@
-# web
+# paint-colours (web)
 
-TanStack Start on Bun: Vite+ (Oxlint, Oxfmt), Tailwind v4, shadcn (BaseUI), TanStack Query, React Compiler, light/dark/system theme.
+The Paint colours app for colours.hashir.dev: TanStack Start on Bun (Vite+, Tailwind v4, shadcn on Base UI, React Compiler), built as a static site in SPA mode. The repo's own `README.md` explains the app; `AGENTS.md` and the `at3ch-app` skill explain the scaffold.
 
 ```sh
 bun run dev         # http://localhost:3000
 just check          # vp check: format, lint, typecheck
-just fix            # vp check --fix
-just test           # vp test: unit tests and the production build over HTTP
-just docker load    # build the image locally
-just docker push    # build for amd64 and push (IMAGE=registry/path)
-just docker scan    # Trivy: CVEs in packages, Dockerfile misconfigs, secrets
+just test           # unit tests, then builds and checks the static output
+just build          # static site into dist/client, plus the offline service worker
 ```
 
-Production is `bun run build`, then `bun run server.ts`: Bun serves `dist/client` and hands everything else to TanStack Start. The `Dockerfile` does the same on `oven/bun:1.4.4-slim`.
+Deploy: `just build`, then `wrangler deploy` from the repo root. Cloudflare serves `dist/client` and answers every path without a file with `index.html`.
+
+The scaffold's Bun server (`server.ts`, `just start`) and `Dockerfile` still work but the Cloudflare deploy does not use them.
