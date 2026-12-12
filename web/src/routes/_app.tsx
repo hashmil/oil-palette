@@ -1,4 +1,5 @@
 import {
+  ClientOnly,
   createFileRoute,
   Outlet,
   useLocation,
@@ -45,9 +46,13 @@ function AppLayout() {
     return () => removeEventListener("hashchange", onHash);
   });
 
+  // The page shell is prerendered once, for every address, with no palette in it.
+  // The palette is drawn after hydration, so the shell and the first client render agree.
   return (
     <>
-      {place ? <PaintApp place={place} go={go} /> : null}
+      <ClientOnly>
+        {place ? <PaintApp place={place} go={go} /> : null}
+      </ClientOnly>
       <Outlet />
     </>
   );

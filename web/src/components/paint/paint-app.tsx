@@ -10,6 +10,7 @@ import {
   parseImport,
   pileList,
   placeKey,
+  STORE,
   storeSaved,
   toJSON,
   tubesOnPalette,
@@ -23,6 +24,7 @@ import { mountRenderer, type Renderer } from "@/lib/paint/renderer";
 import { build, hit, type MixPart, type Scene } from "@/lib/paint/scene";
 import { PALETTE } from "@/lib/paint/tubes";
 
+import { ConfirmDialog, type Confirm } from "./confirm-dialog";
 import { ImportDialog } from "./import-dialog";
 import { Slip } from "./slip";
 import { Toolbar } from "./toolbar";
@@ -32,6 +34,17 @@ const V = PALETTE.view;
 const NONE: CustomPile[] = [];
 
 type Fit = { w: number; h: number; top: number; turned: boolean };
+/** A move in progress: the box keeps its old size and is transformed towards the new one. */
+type Flip = { s: number; dy: number; turned: boolean };
+
+// One motion style for the app (see styles.css): the iOS sheet curve, about 400 ms
+const MOVE_MS = 400;
+const FADE_MS = 280;
+const reducedMotion = () =>
+  typeof matchMedia !== "undefined" &&
+  matchMedia("(prefers-reduced-motion: reduce)").matches;
+const sameFit = (a: Fit | null, b: Fit) =>
+  !!a && a.w === b.w && a.h === b.h && a.top === b.top && a.turned === b.turned;
 /** What is chosen, for one place only: moving to another palette clears it. */
 type Choice = { key: string; selected: string | null; draft: MixPart[] };
 
@@ -78,9 +91,23 @@ export function PaintApp({
     text: "",
     select: false,
   });
-  const [toastMsg, setToastMsg] = useState({ text: "", show: false, n: 0 });
+  const [toastMsg, setToastMsg] = useState<{
+    text: string;
+    show: boolean;
+    n: number;
+    undo?: () => void;
+  }>({ text: "", show: false, n: 0 });
+  const [confirm, setConfirm] = useState<Confirm | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  // After Reset everything nothing is saved until he does something, as on a first visit
+  const [fresh, setFresh] = useState(false);
   const [narrow, setNarrow] = useState(false);
-  const [fit, setFit] = useState<Fit | null>(null);
+  // Where the palette should be (target) and where the box and the paint are now (shown).
+  // A change of target moves the box there with a transform; the paint is redrawn once at the end.
+  const [target, setTarget] = useState<Fit | null>(null);
+  const [shown, setShown] = useState<Fit | null>(null);
+  const [flip, setFlip] = useState<Flip | null>(null);
+  const fit = shown;
   // No WebGL, no paint: say so instead of a blank palette
   const [noGl] = useState(
     () =>
@@ -92,7 +119,13 @@ export function PaintApp({
   const boxRef = useRef<HTMLDivElement>(null);
   const slipRef = useRef<HTMLDivElement>(null);
   const probeRef = useRef<HTMLElement>(null);
-  const renderer = useRef<Renderer | null>(null);
+  // Two WebGL canvases: a change of scene is drawn into the hidden one, which then fades in
+  const renderers = useRef<Renderer[]>([]);
+  const front = useRef(0);
+  const fading = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const drawn = useRef<{ scene: Scene; w: number; h: number } | null>(null);
+  const draws = useRef(0);
+  const resizeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const mine = custom[key] ?? NONE;
   const piles = useMemo(() => pileList(place, mine), [place, mine]);
@@ -102,24 +135,54 @@ export function PaintApp({
   );
   const guide = guideOf(place);
   const selected = piles.find((p) => p.id === selectedId);
+  const turned = shown?.turned;
 
+  // The selection is drawn in the SVG overlay, not in the paint, so tapping never redraws WebGL
   const scene: Scene | null = useMemo(
     () =>
-      fit
-        ? build({
+      turned === undefined
+        ? null
+        : build({
             tubes,
             piles,
-            selected: new Set(selectedId ? [selectedId] : []),
-            turned: fit.turned,
+            selected: new Set(),
+            turned,
             layout: place.painting === "free" ? "number" : layout,
             groups: guide?.groups ?? [],
-          })
-        : null,
-    [fit, tubes, piles, selectedId, place.painting, layout, guide],
+          }),
+    [turned, tubes, piles, place.painting, layout, guide],
   );
+
+  // The recipe sheet that just closed slides away as a copy, while the capsule comes back
+  const isOpen = !!selected || draft.length > 0;
+  const [lastOpen, setLastOpen] = useState<{
+    selected: typeof selected;
+    draft: MixPart[];
+  } | null>(null);
+  const [ghost, setGhost] = useState<typeof lastOpen>(null);
+  if (isOpen) {
+    if (lastOpen?.selected !== selected || lastOpen?.draft !== draft)
+      setLastOpen({ selected, draft });
+  } else if (lastOpen) {
+    setLastOpen(null);
+    if (!reducedMotion()) setGhost(lastOpen);
+  }
+  useEffect(() => {
+    if (!ghost) return;
+    const t = setTimeout(() => setGhost(null), MOVE_MS + 200);
+    return () => clearTimeout(t);
+  }, [ghost]);
 
   // ---------- keep what he has ----------
   useEffect(() => {
+    if (fresh) {
+      try {
+        localStorage.removeItem(STORE);
+      } catch {
+        // nothing saved, nothing to clear
+      }
+      return;
+    }
     storeSaved({
       painting: place.painting,
       palette: place.painting === "free" ? lastPalette : place.palette,
@@ -127,7 +190,7 @@ export function PaintApp({
       custom,
       extras,
     });
-  }, [place, lastPalette, layout, custom, extras]);
+  }, [fresh, place, lastPalette, layout, custom, extras]);
 
   // ---------- layout ----------
   // The palette always gets the whole stage. Where it has room to spare (limited by width), it sits
@@ -160,23 +223,42 @@ export function PaintApp({
       top: Math.max((turned ? w : h) / 2 + 4, (st.clientHeight - extra) / 2),
       turned,
     };
-    setFit((f) =>
-      f &&
-      f.w === next.w &&
-      f.h === next.h &&
-      f.top === next.top &&
-      f.turned === next.turned
-        ? f
-        : next,
-    );
     setNarrow(innerWidth < 520);
+    if (sameFit(target, next)) return;
+    setTarget(next);
+    if (!shown || reducedMotion()) {
+      setShown(next);
+      setFlip(null);
+      return;
+    }
+    // FLIP: the box keeps its current size and moves and scales to the new one
+    setFlip({
+      s: next.w / shown.w,
+      dy: next.top - shown.top,
+      turned: next.turned,
+    });
   };
+  // The move ends: take the new size for real, and the paint is redrawn once
+  const settle = () => {
+    if (!target) return;
+    setShown(target);
+    setFlip(null);
+  };
+  useEffect(() => {
+    if (!flip) return;
+    const t = setTimeout(settle, MOVE_MS + 80);
+    return () => clearTimeout(t);
+  });
   // After every render: the slip may have opened or closed
   useLayoutEffect(measure);
+  // Window resizes settle first, then the palette moves once
   useEffect(() => {
     const st = stageRef.current;
     if (!st) return;
-    const ro = new ResizeObserver(() => measure());
+    const ro = new ResizeObserver(() => {
+      if (resizeTimer.current) clearTimeout(resizeTimer.current);
+      resizeTimer.current = setTimeout(measure, 150);
+    });
     ro.observe(st);
     return () => ro.disconnect();
   });
@@ -186,24 +268,48 @@ export function PaintApp({
     const box = boxRef.current;
     if (!box) return;
     try {
-      renderer.current = mountRenderer(box);
+      renderers.current = [mountRenderer(box), mountRenderer(box)];
     } catch (e) {
       console.error(e);
     }
     return () => {
-      renderer.current?.destroy();
-      renderer.current = null;
+      renderers.current.forEach((r) => r.destroy());
+      renderers.current = [];
+      drawn.current = null;
     };
   }, []);
+  // Draw a new scene or size into the hidden canvas, then fade it in over the old one.
+  // Never during a move: the box is transformed and the paint just scales with it.
   useLayoutEffect(() => {
-    if (!scene || !fit || !renderer.current) return;
+    const rs = renderers.current;
+    if (!scene || !shown || rs.length < 2) return;
+    const d = drawn.current;
+    if (d && d.scene === scene && d.w === shown.w && d.h === shown.h) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const back = 1 - front.current;
     try {
-      renderer.current.draw(scene, { w: fit.w, h: fit.h, dpr });
+      rs[back].draw(scene, { w: shown.w, h: shown.h, dpr });
     } catch (e) {
       console.error(e);
+      return;
     }
-  }, [scene, fit]);
+    const old = rs[front.current].canvas,
+      next = rs[back].canvas;
+    // First paint, a fade already running, or reduced motion: swap at once
+    const quick = !d || fading.current !== null || reducedMotion();
+    if (fading.current) clearTimeout(fading.current);
+    fading.current = null;
+    next.className = quick ? "front still" : "front";
+    old.className = quick ? "" : "under";
+    if (!quick)
+      fading.current = setTimeout(() => {
+        old.className = "";
+        fading.current = null;
+      }, FADE_MS + 40);
+    front.current = back;
+    drawn.current = { scene, w: shown.w, h: shown.h };
+    draws.current++;
+  }, [scene, shown]);
 
   // A debug handle for checks, as in the plain-JS app
   useEffect(() => {
@@ -215,6 +321,9 @@ export function PaintApp({
       piles: () => piles,
       scene: () => scene,
       fit: () => fit,
+      target: () => target,
+      moving: () => !!flip,
+      draws: () => draws.current,
       view: V,
     };
   });
@@ -245,8 +354,10 @@ export function PaintApp({
   };
 
   // ---------- mixing ----------
-  const setMine = (next: CustomPile[]) =>
+  const setMine = (next: CustomPile[]) => {
+    setFresh(false);
     setCustom((c) => ({ ...c, [key]: next }));
+  };
   const step = (parts: MixPart[], i: number, d: number, isDraft: boolean) => {
     const n = Math.max(0, parts[i].parts + d);
     if (n === 0 && (isDraft || parts.length > 1))
@@ -264,19 +375,61 @@ export function PaintApp({
 
   // ---------- toolbar actions ----------
   const moveTo = (p: Place) => {
+    setFresh(false);
     setChoice({ key: placeKey(p), selected: null, draft: [] });
     go(p);
   };
-  const toast = (text: string) =>
-    setToastMsg((t) => ({ text, show: true, n: t.n + 1 }));
+  const toast = (text: string, undo?: () => void) =>
+    setToastMsg((t) => ({ text, show: true, n: t.n + 1, undo }));
   useEffect(() => {
     if (!toastMsg.show) return;
     const t = setTimeout(
       () => setToastMsg((m) => ({ ...m, show: false })),
-      1800,
+      toastMsg.undo ? 5000 : 1800,
     );
     return () => clearTimeout(t);
-  }, [toastMsg.n, toastMsg.show]);
+  }, [toastMsg.n, toastMsg.show, toastMsg.undo]);
+
+  // ---------- clearing paint ----------
+  const ask = (c: Confirm) => {
+    setConfirm(c);
+    setConfirmOpen(true);
+  };
+  const scrapeAll = () => {
+    const gone = mine,
+      k = key,
+      n = gone.length;
+    ask({
+      title: "Scrape all off?",
+      body: `This takes ${n === 1 ? "your 1 mix" : `all ${n} of your mixes`} off this palette. ${place.painting === "free" ? "The tubes stay." : "The guide's colours stay."}`,
+      action: "Scrape off",
+      run: () => {
+        setMine([]);
+        choose(null);
+        toast(n === 1 ? "Scraped off 1 mix" : `Scraped off ${n} mixes`, () => {
+          setCustom((c) => ({ ...c, [k]: gone }));
+          setToastMsg((m) => ({ ...m, show: false }));
+        });
+      },
+    });
+  };
+  const resetAll = () =>
+    ask({
+      title: "Reset everything?",
+      body: "This clears every mix you made on every painting and palette, the tubes you added, and your layout and palette choices. The app starts as on your first visit. This cannot be undone.",
+      action: "Reset",
+      run: () => {
+        setCustom({});
+        setExtras({});
+        setLayout("number");
+        setLastPalette("full");
+        setChoice({ key: "tube-train/full", selected: null, draft: [] });
+        setTubesOpen(false);
+        setFresh(true);
+        go({ painting: "tube-train", palette: "full" });
+        toast("Everything reset");
+      },
+    });
 
   // The clipboard only works on https or localhost. Elsewhere, show the text so it can be copied by hand.
   const copyText = (text: string, done: string, title: string) => {
@@ -303,6 +456,7 @@ export function PaintApp({
       const d = parseImport(sheet.text, Date.now().toString(36));
       const p = d.place;
       const k = placeKey(p);
+      setFresh(false);
       setExtras((x) => ({ ...x, [k]: d.tubes }));
       setCustom((c) => ({ ...c, [k]: d.piles }));
       setSheet((s) => ({ ...s, open: false }));
@@ -316,13 +470,14 @@ export function PaintApp({
     const cur = new Set(extrasFor(place, extras));
     if (cur.has(id)) cur.delete(id);
     else cur.add(id);
+    setFresh(false);
     setExtras((x) => ({ ...x, [key]: [...cur] }));
   };
 
   // Escape closes whatever is on top (the menu and dialogs close themselves)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || menuOpen || sheet.open) return;
+      if (e.key !== "Escape" || menuOpen || sheet.open || confirmOpen) return;
       if (tubesOpen) setTubesOpen(false);
       else if (selectedId || draft.length) choose(null);
     };
@@ -333,15 +488,18 @@ export function PaintApp({
   // ---------- overlay: selection rings, number tags, group captions ----------
   const overlay = scene ? (
     <svg
+      // A new layout or palette remounts it, so tags and captions fade in with the new paint
+      key={key + layout + String(scene.R) + turned}
       className="overlay"
       viewBox={`${V.x} ${V.y} ${V.w} ${V.h}`}
       aria-hidden="true"
     >
       {scene.blobs.map((b) => {
         const ring =
-          b.selected || draft.some((d) => d.tube === b.ref) ? (
+          b.ref === selectedId || draft.some((d) => d.tube === b.ref) ? (
             <path
               key={b.key + "-ring"}
+              className="ring"
               d={`M${b.outline
                 .map(
                   ([x, y]) =>
@@ -434,7 +592,13 @@ export function PaintApp({
             palette: palKey(place.painting, k),
           })
         }
-        onLayout={setLayout}
+        onLayout={(l) => {
+          setFresh(false);
+          setLayout(l);
+        }}
+        mixCount={mine.length}
+        onScrapeAll={scrapeAll}
+        onReset={resetAll}
         onTubes={() => setTubesOpen(true)}
         onSave={save}
         onImport={() =>
@@ -457,17 +621,23 @@ export function PaintApp({
         {/* The palette is a pointer surface, as in the plain-JS app: tap a pile or a tube. */}
         {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
         <div
-          className={"palette-box" + (fit?.turned ? " turned" : "")}
+          className={"palette-box" + (flip ? " moving" : "")}
           ref={boxRef}
           onClick={tap}
+          onTransitionEnd={(e) => {
+            if (e.target === e.currentTarget && e.propertyName === "transform")
+              settle();
+          }}
           style={
-            fit
+            shown
               ? {
-                  width: fit.w + "px",
-                  height: fit.h + "px",
-                  top: fit.top + "px",
+                  width: shown.w + "px",
+                  height: shown.h + "px",
+                  top: shown.top + "px",
+                  // Always the same list of functions, so the browser interpolates it smoothly
+                  transform: `translate(-50%, -50%) translate(0px, ${flip ? flip.dy : 0}px) scale(${flip ? flip.s : 1}) rotate(${(flip ? flip.turned : shown.turned) ? -90 : 0}deg)`,
                 }
-              : undefined
+              : { visibility: "hidden" }
           }
         >
           {noGl ? (
@@ -500,7 +670,25 @@ export function PaintApp({
             setMine(mine.filter((c) => c.id !== id));
             choose(null);
           }}
+          mixCount={place.painting === "free" ? mine.length : 0}
+          onScrapeAll={scrapeAll}
         />
+        {ghost ? (
+          <Slip
+            key={"ghost-" + (ghost.selected?.id ?? "draft")}
+            place={place}
+            selected={ghost.selected}
+            draft={ghost.draft}
+            ghost
+            onGhostDone={() => setGhost(null)}
+            onClose={() => {}}
+            onGoto={() => {}}
+            onDraftStep={() => {}}
+            onMix={() => {}}
+            onCustomStep={() => {}}
+            onScrape={() => {}}
+          />
+        ) : null}
       </div>
 
       <TubesSheet
@@ -519,8 +707,29 @@ export function PaintApp({
         onOpenChange={(open) => setSheet((s) => ({ ...s, open }))}
         onImport={doImport}
       />
-      <output className={"toast glass strong" + (toastMsg.show ? " show" : "")}>
+      <ConfirmDialog
+        open={confirmOpen}
+        confirm={confirm}
+        onClose={() => setConfirmOpen(false)}
+      />
+      <output
+        className={
+          "toast glass strong" +
+          (toastMsg.show ? " show" : "") +
+          (toastMsg.undo ? " has-action" : "")
+        }
+      >
         {toastMsg.text}
+        {toastMsg.undo ? (
+          <button
+            type="button"
+            className="toast-action"
+            tabIndex={toastMsg.show ? 0 : -1}
+            onClick={toastMsg.undo}
+          >
+            Undo
+          </button>
+        ) : null}
       </output>
     </div>
   );

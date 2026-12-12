@@ -34,6 +34,19 @@ const PATHS = {
     </>
   ),
   minus: <path d="M6 11h10" />,
+  // a palette knife scraping
+  scrape: (
+    <>
+      <path d="M3 17.5h9" />
+      <path d="M8.5 14 17 5.5a1.8 1.8 0 0 1 2.5 2.5L11 16.5z" />
+    </>
+  ),
+  reset: (
+    <>
+      <path d="M4.5 6.5v4h4" />
+      <path d="M5 10.5A6.5 6.5 0 1 1 6.6 16" />
+    </>
+  ),
   plus: <path d="M6 11h10M11 6v10" />,
   arrow: <path d="M8.5 5.5 14 11l-5.5 5.5" />,
   updown: <path d="M7.5 8 11 4.5 14.5 8M7.5 14l3.5 3.5 3.5-3.5" />,

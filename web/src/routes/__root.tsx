@@ -6,6 +6,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import { useEffect } from "react";
 
 import { NotFound } from "@/components/not-found";
 import TanStackQueryDevtools from "@/integrations/tanstack-query/devtools";
@@ -20,8 +21,20 @@ interface MyRouterContext {
 const FAVICON =
   "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27%23c7963e%27/%3E%3Ccircle cx=%2711%27 cy=%2712%27 r=%274%27 fill=%27%23233978%27/%3E%3Ccircle cx=%2721%27 cy=%2713%27 r=%274%27 fill=%27%23a62824%27/%3E%3Ccircle cx=%2716%27 cy=%2721%27 r=%274%27 fill=%27%23f8f6f0%27/%3E%3C/svg%3E";
 
-// Offline support (public/sw.js). Registered on https, and on localhost for testing.
-const REGISTER_SW = `if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})`;
+// Offline support (sw.js, written by scripts/build-sw.ts). Registered on https, and on
+// localhost for testing; not in development, where Vite serves unbuilt files.
+function useServiceWorker() {
+  useEffect(() => {
+    if (import.meta.env.DEV || !("serviceWorker" in navigator)) return;
+    const { protocol, hostname } = location;
+    if (
+      protocol === "https:" ||
+      hostname === "localhost" ||
+      hostname === "127.0.0.1"
+    )
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+  }, []);
+}
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
   head: () => ({
@@ -47,13 +60,13 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
       { rel: "stylesheet", href: appCss },
     ],
-    scripts: [{ children: REGISTER_SW }],
   }),
   shellComponent: RootDocument,
   notFoundComponent: NotFound,
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+  useServiceWorker();
   return (
     <html lang="en-GB">
       <head>

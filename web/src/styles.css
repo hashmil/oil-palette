@@ -147,6 +147,8 @@
     0 0 0 0.5px rgba(0, 0, 0, 0.16), 0 1px 2px rgba(0, 0, 0, 0.08),
     0 8px 24px rgba(0, 0, 0, 0.14);
   --ease: cubic-bezier(0.32, 0.72, 0, 1); /* iOS sheet curve */
+  --move: 400ms; /* sheets, and the palette moving to its new size */
+  --fade: 280ms; /* paint cross-fades, overlays, scrims */
   --spring: cubic-bezier(
     0.3,
     1.35,
@@ -177,6 +179,7 @@
 html,
 body {
   margin: 0;
+  line-height: normal; /* as in the plain-JS app; Tailwind sets 1.5 */
   height: 100%;
   overflow: hidden;
   background: var(--surface);
@@ -280,8 +283,12 @@ button {
   min-width: 200px;
   width: auto;
   max-width: calc(100vw - 24px);
-  animation: grow 0.32s var(--spring);
+  animation: none;
   transform-origin: var(--transform-origin);
+}
+/* Base UI keeps the list mounted while closed, so the grow plays on each opening */
+.picker[data-open] {
+  animation: grow 0.32s var(--ease);
 }
 .picker-item {
   min-height: 44px;
@@ -396,7 +403,7 @@ button {
   display: grid;
   gap: 2px;
   transform-origin: var(--transform-origin);
-  animation: grow 0.32s var(--spring);
+  animation: grow 0.32s var(--ease);
 }
 .menu [role="menuitem"] {
   border: 0;
@@ -519,8 +526,10 @@ button {
   transform: translate(-50%, -50%);
   touch-action: manipulation;
 }
-.palette-box.turned {
-  transform: translate(-50%, -50%) rotate(-90deg);
+/* FLIP: while the box moves to its new size it is only transformed, never redrawn */
+.palette-box.moving {
+  transition: transform var(--move) var(--ease);
+  will-change: transform;
 }
 .palette-box canvas,
 .palette-box svg {
@@ -530,9 +539,27 @@ button {
   height: 100%;
   display: block;
 }
+/* Two paint canvases: a new scene fades in over the old one, which stays under it until the fade ends */
+.palette-box canvas {
+  opacity: 0;
+  z-index: 0;
+}
+.palette-box canvas.under {
+  opacity: 1;
+  z-index: 1;
+}
+.palette-box canvas.front {
+  opacity: 1;
+  z-index: 2;
+  transition: opacity var(--fade) ease;
+}
+.palette-box canvas.front.still {
+  transition: none;
+}
 .overlay {
   pointer-events: none;
-  z-index: 2;
+  z-index: 3;
+  animation: fade var(--fade) ease;
   font-family:
     -apple-system, BlinkMacSystemFont, "SF Pro Text", Helvetica, Arial,
     sans-serif;
@@ -578,6 +605,7 @@ button {
   max-width: 680px;
 }
 .slip.peek {
+  animation: peek-in 0.34s var(--ease);
   width: auto;
   min-height: var(--ctl);
   border-radius: 26px;
@@ -601,6 +629,12 @@ button {
   grid-template-rows: auto 1fr;
   overflow: hidden;
   animation: rise 0.42s var(--ease);
+}
+@keyframes peek-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
 }
 @keyframes rise {
   from {
@@ -703,6 +737,7 @@ button {
   background: #fff;
 }
 .split span {
+  transition: flex-grow var(--move) var(--ease);
   min-width: 3px;
   flex-basis: 0;
 }
@@ -814,7 +849,7 @@ button {
   color: var(--label);
   opacity: 1;
   translate: none;
-  transition: translate 0.45s var(--ease);
+  transition: translate var(--move) var(--ease);
 }
 .box[data-starting-style],
 .box[data-ending-style] {
@@ -934,12 +969,20 @@ button {
 }
 
 /* Import dialog (a Base UI dialog in a portal) */
-[data-slot="dialog-overlay"] {
+[data-slot="dialog-overlay"],
+[data-slot="alert-dialog-overlay"] {
   z-index: 8;
   background: rgba(0, 0, 0, 0.22);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  animation: fade 0.2s;
+  animation: none;
+  transition: opacity var(--fade) ease;
+}
+[data-slot="dialog-overlay"][data-starting-style],
+[data-slot="dialog-overlay"][data-ending-style],
+[data-slot="alert-dialog-overlay"][data-starting-style],
+[data-slot="alert-dialog-overlay"][data-ending-style] {
+  opacity: 0;
 }
 .card {
   z-index: 8;
@@ -951,7 +994,15 @@ button {
   gap: 12px;
   font-size: 17px;
   color: var(--label);
-  animation: rise 0.42s var(--ease);
+  animation: none;
+  transition:
+    opacity var(--fade) ease,
+    transform var(--move) var(--ease);
+}
+.card[data-starting-style],
+.card[data-ending-style] {
+  opacity: 0;
+  transform: translateY(24px) scale(0.97);
 }
 .card .sheet-head {
   padding: 6px 0 0;
@@ -998,7 +1049,7 @@ button {
   opacity: 0;
   transition:
     opacity 0.2s,
-    transform 0.4s var(--spring);
+    transform var(--move) var(--ease);
   pointer-events: none;
   z-index: 9;
   white-space: nowrap;
@@ -1006,6 +1057,106 @@ button {
 .toast.show {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+.toast.has-action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 6px 6px 20px;
+}
+.toast.has-action.show {
+  pointer-events: auto;
+}
+.toast-action {
+  border: 0;
+  border-radius: 999px;
+  min-height: 36px;
+  padding: 0 16px;
+  background: var(--fill);
+  color: var(--blue-text);
+  font-weight: 600;
+}
+
+/* Confirm card for Scrape all off and Reset everything */
+.card.confirm {
+  width: min(380px, calc(100% - 32px));
+  padding: 22px 16px 16px;
+  gap: 8px;
+  text-align: center;
+}
+.card.confirm h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--label);
+}
+.card.confirm p {
+  margin: 0 8px 10px;
+  font-size: 15px;
+  line-height: 1.38;
+  color: var(--label-2);
+}
+.btn.danger-fill {
+  background: var(--red);
+  color: #fff;
+}
+
+/* Menu: the two clearing actions */
+.menu [role="menuitem"].danger {
+  color: var(--red);
+}
+.menu [role="menuitem"][data-disabled] {
+  opacity: 0.4;
+}
+.menu .count {
+  margin-left: auto;
+  font-size: 15px;
+  color: var(--label-2);
+  font-variant-numeric: tabular-nums;
+}
+.slip.peek .scrape-all {
+  justify-self: center;
+  margin-top: 6px;
+}
+
+/* Closing: menus and pickers shrink back into their button, the recipe sheet sinks away */
+.menu[data-ending-style],
+.picker[data-ending-style] {
+  animation: shrink 0.2s ease forwards;
+}
+@keyframes shrink {
+  to {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+.dock > .slip.ghost {
+  position: absolute;
+  left: calc(var(--gutter) + env(safe-area-inset-left));
+  right: calc(var(--gutter) + env(safe-area-inset-right));
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  margin: 0 auto;
+  z-index: 1;
+  pointer-events: none;
+  animation: sink var(--move) var(--ease) forwards;
+}
+@keyframes sink {
+  to {
+    opacity: 0;
+    transform: translateY(48px) scale(0.97);
+  }
+}
+/* The selection ring springs out from the pile */
+.overlay .ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ring-in 0.32s var(--spring);
+}
+@keyframes ring-in {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
 }
 
 @media (max-width: 640px) {
@@ -1068,12 +1219,30 @@ button {
     box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
   }
 }
+/* Reduce Motion: nothing moves or scales; things that appear or go simply fade, quickly */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
+    animation-name: fade !important;
+    animation-duration: 0.15s !important;
+    animation-timing-function: ease !important;
+    transition-property: opacity !important;
+    transition-duration: 0.15s !important;
+  }
+  .box[data-starting-style],
+  .box[data-ending-style] {
+    translate: none;
+    opacity: 0;
+  }
+  .card[data-starting-style],
+  .card[data-ending-style] {
+    transform: none;
+  }
+  .menu[data-ending-style],
+  .picker[data-ending-style] {
     animation: none !important;
-    transition: none !important;
+    opacity: 0;
   }
 }
 
@@ -1173,4 +1342,15 @@ button {
 }
 .slip .head.has-aim {
   padding-bottom: 16px;
+}
+
+/* Wide screens: the recipe sheet sits in the inspector column, so its copy leaves from the top */
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) {
+  .dock > .slip.ghost {
+    top: 6px;
+    bottom: auto;
+    left: 0;
+    right: calc(var(--gutter) + env(safe-area-inset-right));
+    margin: 0;
+  }
 }

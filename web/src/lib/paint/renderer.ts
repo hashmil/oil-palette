@@ -82,6 +82,7 @@ function line(pts: Pt[]) {
 export type Renderer = {
   draw(scene: Scene, size: { w: number; h: number; dpr: number }): void;
   destroy(): void;
+  readonly canvas: HTMLCanvasElement;
 };
 
 /** Puts a WebGL canvas into el. Throws if the browser has no WebGL. */
@@ -215,6 +216,7 @@ export function mountRenderer(el: HTMLElement): Renderer {
   }
 
   return {
+    canvas: cv,
     destroy() {
       gl.getExtension("WEBGL_lose_context")?.loseContext();
       cv.remove();

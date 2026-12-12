@@ -68,6 +68,9 @@ export function Toolbar({
   onSave,
   onImport,
   onAi,
+  mixCount,
+  onScrapeAll,
+  onReset,
 }: {
   place: Place;
   narrow: boolean;
@@ -81,6 +84,9 @@ export function Toolbar({
   onSave: () => void;
   onImport: () => void;
   onAi: () => void;
+  mixCount: number;
+  onScrapeAll: () => void;
+  onReset: () => void;
 }) {
   const guide = guideOf(place);
   const paintings = [
@@ -164,6 +170,20 @@ export function Toolbar({
             <DropdownMenuItem onClick={onAi}>
               <Icon name="copy" />
               Copy prompt for AI
+            </DropdownMenuItem>
+            <hr />
+            <DropdownMenuItem
+              className="danger"
+              disabled={!mixCount}
+              onClick={onScrapeAll}
+            >
+              <Icon name="scrape" />
+              Scrape all off
+              {mixCount ? <span className="count">{mixCount}</span> : null}
+            </DropdownMenuItem>
+            <DropdownMenuItem className="danger" onClick={onReset}>
+              <Icon name="reset" />
+              Reset everything
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

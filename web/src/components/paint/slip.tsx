@@ -199,8 +199,12 @@ export function Slip({
   onMix,
   onCustomStep,
   onScrape,
+  mixCount = 0,
+  onScrapeAll,
+  ghost,
+  onGhostDone,
 }: {
-  ref: Ref<HTMLDivElement>;
+  ref?: Ref<HTMLDivElement>;
   place: Place;
   selected: Pile | undefined;
   draft: MixPart[];
@@ -210,6 +214,12 @@ export function Slip({
   onMix: () => void;
   onCustomStep: (id: string, i: number, d: number) => void;
   onScrape: (id: string) => void;
+  /** Free mixing: how many mixes there are, and the quick way to scrape them all off */
+  mixCount?: number;
+  onScrapeAll?: () => void;
+  /** A copy of the sheet that has just closed, sliding away */
+  ghost?: boolean;
+  onGhostDone?: () => void;
 }) {
   const open = draft.length > 0 || !!selected;
   let body: React.ReactNode;
@@ -308,6 +318,15 @@ export function Slip({
       <>
         <strong>Free mixing</strong>
         <span>Tap two or more tubes to mix a colour</span>
+        {mixCount && onScrapeAll ? (
+          <button
+            type="button"
+            className="btn small danger scrape-all"
+            onClick={onScrapeAll}
+          >
+            Scrape all off ({mixCount})
+          </button>
+        ) : null}
       </>
     );
   } else {
@@ -324,8 +343,17 @@ export function Slip({
   return (
     <div
       ref={ref}
-      className={"slip glass " + (open ? "open strong" : "peek")}
-      aria-live="polite"
+      className={
+        "slip glass " +
+        (open ? "open strong" : "peek") +
+        (ghost ? " ghost" : "")
+      }
+      aria-live={ghost ? undefined : "polite"}
+      aria-hidden={ghost || undefined}
+      inert={ghost || undefined}
+      onAnimationEnd={(e) => {
+        if (ghost && e.target === e.currentTarget) onGhostDone?.();
+      }}
     >
       {body}
     </div>
